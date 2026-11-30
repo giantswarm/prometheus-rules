@@ -66,3 +66,103 @@ tests:
             exp_annotations:
               description: "The free space on the Data Disk for instance: 10.0.0.2:10250 and PVC: storage-mimir-store-gateway-0 was below 10 percent for longer than 1 hour (current value 0.05)."
               runbook_url: "https://intranet.giantswarm.io/docs/support-and-ops/runbooks/low-disk-space/#persistent-volume?INSTALLATION=myinstall&CLUSTER=bar"
+
+  # A volume that fills during a job and is emptied afterwards, every 30 minutes, is never below 10 percent for a
+  # full hour. ObservabilityStorageSpaceTooLow stays silent, ObservabilityStorageSpaceRepeatedlyLow must alert.
+  - interval: 1m
+    input_series:
+      # Below 10 percent for 5 of every 30 minutes from minute 180 to 480, healthy before and after - must alert, then resolve.
+      - series: 'kubelet_volume_stats_available_bytes{cluster_type="management_cluster", cluster_id="bar", installation="myinstall", instance="10.0.0.5:10250", persistentvolumeclaim="storage-mimir-compactor-0"}'
+        values: "95x179 5x4 95x24 5x4 95x24 5x4 95x24 5x4 95x24 5x4 95x24 5x4 95x24 5x4 95x24 5x4 95x24 5x4 95x24 5x4 95x24 95x219"
+      - series: 'kubelet_volume_stats_capacity_bytes{cluster_type="management_cluster", cluster_id="bar", installation="myinstall", instance="10.0.0.5:10250", persistentvolumeclaim="storage-mimir-compactor-0"}'
+        values: "100x699"
+      # One 10 minute dip - must stay silent.
+      - series: 'kubelet_volume_stats_available_bytes{cluster_type="management_cluster", cluster_id="bar", installation="myinstall", instance="10.0.0.6:10250", persistentvolumeclaim="data-loki-backend-0"}'
+        values: "95x179 5x9 95x510"
+      - series: 'kubelet_volume_stats_capacity_bytes{cluster_type="management_cluster", cluster_id="bar", installation="myinstall", instance="10.0.0.6:10250", persistentvolumeclaim="data-loki-backend-0"}'
+        values: "100x699"
+      # Healthy - must stay silent.
+      - series: 'kubelet_volume_stats_available_bytes{cluster_type="management_cluster", cluster_id="bar", installation="myinstall", instance="10.0.0.7:10250", persistentvolumeclaim="grafana-postgresql-1"}'
+        values: "95x699"
+      - series: 'kubelet_volume_stats_capacity_bytes{cluster_type="management_cluster", cluster_id="bar", installation="myinstall", instance="10.0.0.7:10250", persistentvolumeclaim="grafana-postgresql-1"}'
+        values: "100x699"
+      # Workload cluster - out of scope, must stay silent.
+      - series: 'kubelet_volume_stats_available_bytes{cluster_type="workload_cluster", cluster_id="baz", installation="myinstall", instance="10.0.0.8:10250", persistentvolumeclaim="storage-mimir-compactor-0"}'
+        values: "95x179 5x4 95x24 5x4 95x24 5x4 95x24 5x4 95x24 5x4 95x24 5x4 95x24 5x4 95x24 5x4 95x24 5x4 95x24 5x4 95x24 95x219"
+      - series: 'kubelet_volume_stats_capacity_bytes{cluster_type="workload_cluster", cluster_id="baz", installation="myinstall", instance="10.0.0.8:10250", persistentvolumeclaim="storage-mimir-compactor-0"}'
+        values: "100x699"
+      # PVC outside the observability selector - must stay silent.
+      - series: 'kubelet_volume_stats_available_bytes{cluster_type="management_cluster", cluster_id="bar", installation="myinstall", instance="10.0.0.9:10250", persistentvolumeclaim="data-unrelated-app-0"}'
+        values: "95x179 5x4 95x24 5x4 95x24 5x4 95x24 5x4 95x24 5x4 95x24 5x4 95x24 5x4 95x24 5x4 95x24 5x4 95x24 5x4 95x24 95x219"
+      - series: 'kubelet_volume_stats_capacity_bytes{cluster_type="management_cluster", cluster_id="bar", installation="myinstall", instance="10.0.0.9:10250", persistentvolumeclaim="data-unrelated-app-0"}'
+        values: "100x699"
+      # Below 10 percent for an hour, then the series is gone (PVC recreated) - must not keep firing for 3 hours.
+      - series: 'kubelet_volume_stats_available_bytes{cluster_type="management_cluster", cluster_id="bar", installation="myinstall", instance="10.0.0.10:10250", persistentvolumeclaim="data-loki-write-0"}'
+        values: "5x60 _x639"
+      - series: 'kubelet_volume_stats_capacity_bytes{cluster_type="management_cluster", cluster_id="bar", installation="myinstall", instance="10.0.0.10:10250", persistentvolumeclaim="data-loki-write-0"}'
+        values: "100x60 _x639"
+    alert_rule_test:
+      # The vanished series fired while it was low, and is gone once the series is gone.
+      - alertname: ObservabilityStorageSpaceRepeatedlyLow
+        eval_time: 120m
+      # Only 20 minutes of the cycle so far.
+      - alertname: ObservabilityStorageSpaceRepeatedlyLow
+        eval_time: 200m
+      # The expression is true from minute 273, `for: 30m` is satisfied at minute 303.
+      - alertname: ObservabilityStorageSpaceRepeatedlyLow
+        eval_time: 302m
+      - alertname: ObservabilityStorageSpaceRepeatedlyLow
+        eval_time: 303m
+        exp_alerts:
+          - exp_labels:
+              area: platform
+              cancel_if_outside_working_hours: "true"
+              cluster_id: bar
+              cluster_type: management_cluster
+              installation: myinstall
+              instance: 10.0.0.5:10250
+              persistentvolumeclaim: storage-mimir-compactor-0
+              severity: page
+              team: atlas
+              topic: observability
+            exp_annotations:
+              description: "The free space on the Data Disk for instance: 10.0.0.5:10250 and PVC: storage-mimir-compactor-0 was below 10 percent for 13.33% of the last 3 hours."
+              runbook_url: "https://intranet.giantswarm.io/docs/support-and-ops/runbooks/low-disk-space/#persistent-volume?INSTALLATION=myinstall&CLUSTER=bar"
+      # Minute 360 is the start of the 7th dip: 30 of the last 180 minutes were below 10 percent.
+      - alertname: ObservabilityStorageSpaceRepeatedlyLow
+        eval_time: 360m
+        exp_alerts:
+          - exp_labels:
+              area: platform
+              cancel_if_outside_working_hours: "true"
+              cluster_id: bar
+              cluster_type: management_cluster
+              installation: myinstall
+              instance: 10.0.0.5:10250
+              persistentvolumeclaim: storage-mimir-compactor-0
+              severity: page
+              team: atlas
+              topic: observability
+            exp_annotations:
+              description: "The free space on the Data Disk for instance: 10.0.0.5:10250 and PVC: storage-mimir-compactor-0 was below 10 percent for 16.67% of the last 3 hours."
+              runbook_url: "https://intranet.giantswarm.io/docs/support-and-ops/runbooks/low-disk-space/#persistent-volume?INSTALLATION=myinstall&CLUSTER=bar"
+      # The last low sample is minute 454, the alert resolves about 2h40m later, at minute 541.
+      - alertname: ObservabilityStorageSpaceRepeatedlyLow
+        eval_time: 540m
+        exp_alerts:
+          - exp_labels:
+              area: platform
+              cancel_if_outside_working_hours: "true"
+              cluster_id: bar
+              cluster_type: management_cluster
+              installation: myinstall
+              instance: 10.0.0.5:10250
+              persistentvolumeclaim: storage-mimir-compactor-0
+              severity: page
+              team: atlas
+              topic: observability
+            exp_annotations:
+              description: "The free space on the Data Disk for instance: 10.0.0.5:10250 and PVC: storage-mimir-compactor-0 was below 10 percent for 10.56% of the last 3 hours."
+              runbook_url: "https://intranet.giantswarm.io/docs/support-and-ops/runbooks/low-disk-space/#persistent-volume?INSTALLATION=myinstall&CLUSTER=bar"
+      - alertname: ObservabilityStorageSpaceRepeatedlyLow
+        eval_time: 541m

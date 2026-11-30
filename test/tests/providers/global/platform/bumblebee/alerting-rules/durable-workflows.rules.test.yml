@@ -1,0 +1,681 @@
+---
+rule_files:
+  - durable-workflows.rules.yml
+
+evaluation_interval: 1m
+tests:
+  # Leadership transfers between replicas. Only a sustained loss pages, and the watchdog clears immediately.
+  - interval: 1m
+    input_series:
+      - series: 'muster_procedure_controller_leader{cluster_id="cluster-a", cluster_type="management_cluster", installation="install-a", namespace="workflows", pipeline="testing", provider="$provider", lease="muster", pod="a"}'
+        values: "1x2 0x20"
+      - series: 'muster_procedure_controller_leader{cluster_id="cluster-a", cluster_type="management_cluster", installation="install-a", namespace="workflows", pipeline="testing", provider="$provider", lease="muster", pod="b"}'
+        values: "0x2 1x2 0x9 1x3 stale"
+      - series: 'muster_procedure_controller_leader{cluster_id="cluster-a", cluster_type="workload_cluster", installation="install-a", namespace="workflows", pipeline="testing", provider="$provider", lease="muster", pod="c"}'
+        values: "1x25"
+    alert_rule_test:
+      - alertname: MusterDurableWatchdog
+        eval_time: 3m
+        exp_alerts:
+          - exp_labels: &watchdog
+              area: platform
+              cluster_id: cluster-a
+              cluster_type: management_cluster
+              installation: install-a
+              namespace: workflows
+              pipeline: testing
+              provider: $provider
+              severity: none
+              team: bumblebee
+              topic: agent-platform
+            exp_annotations:
+              description: "A muster replica in workflows on install-a holds the durable-run lease."
+              runbook_url: "https://github.com/giantswarm/muster/blob/main/docs/explanation/components/durable-runs.md#leadership"
+              __dashboardUid__: agent-platform-overview
+              dashboardQueryParams: "orgId=1"
+      - alertname: MusterDurableNoLeader
+        eval_time: 4m
+        exp_alerts: []
+      - alertname: MusterDurableWatchdog
+        eval_time: 8m
+        exp_alerts: []
+      - alertname: MusterDurableNoLeader
+        eval_time: 10m
+        exp_alerts: []
+      - alertname: MusterDurableNoLeader
+        eval_time: 12m
+        exp_alerts:
+          - exp_labels: &page
+              all_pipelines: "true"
+              area: platform
+              cancel_if_outside_working_hours: "true"
+              cluster_id: cluster-a
+              cluster_type: management_cluster
+              installation: install-a
+              namespace: workflows
+              pipeline: testing
+              provider: $provider
+              severity: page
+              team: bumblebee
+              topic: agent-platform
+            exp_annotations:
+              description: "No muster replica in workflows on install-a has held a valid durable-run lease for five minutes. Check the Lease and the history database."
+              runbook_url: "https://github.com/giantswarm/muster/blob/main/docs/explanation/components/durable-runs.md#leadership"
+              __dashboardUid__: agent-platform-overview
+              dashboardQueryParams: "orgId=1"
+      - alertname: MusterDurableWatchdog
+        eval_time: 16m
+        exp_alerts:
+          - exp_labels: *watchdog
+            exp_annotations:
+              description: "A muster replica in workflows on install-a holds the durable-run lease."
+              runbook_url: "https://github.com/giantswarm/muster/blob/main/docs/explanation/components/durable-runs.md#leadership"
+              __dashboardUid__: agent-platform-overview
+              dashboardQueryParams: "orgId=1"
+      - alertname: MusterDurableNoLeader
+        eval_time: 17m
+        exp_alerts: []
+
+  # A retry burst that recovers clears the page. Retried transient step calls carry the run kind.
+  # Status-write conflicts in every window are requeued at once and never page.
+  - interval: 1m
+    input_series:
+      - series: 'muster_procedure_reconcile_errors_total{cluster_id="cluster-a", cluster_type="management_cluster", installation="install-a", namespace="workflows", pipeline="testing", provider="$provider", kind="run", reason="transient"}'
+        values: "0+1x17 17x12"
+      - series: 'muster_procedure_reconcile_errors_total{cluster_id="cluster-a", cluster_type="management_cluster", installation="install-a", namespace="workflows", pipeline="testing", provider="$provider", kind="procedure", reason="conflict"}'
+        values: "0+1x30"
+    alert_rule_test:
+      - alertname: MusterDurableReconcileErrors
+        eval_time: 6m
+        exp_alerts: []
+      - alertname: MusterDurableReconcileErrors
+        eval_time: 16m
+        exp_alerts:
+          - exp_labels:
+              <<: *page
+              kind: run
+              reason: transient
+            exp_annotations:
+              description: "Muster in workflows on install-a keeps reporting transient errors reconciling run objects. Check the controller logs and affected resources."
+              runbook_url: "https://github.com/giantswarm/muster/blob/main/docs/explanation/components/durable-runs.md#operating-a-run"
+              __dashboardUid__: agent-platform-overview
+              dashboardQueryParams: "orgId=1"
+      - alertname: MusterDurableReconcileErrors
+        eval_time: 27m
+        exp_alerts: []
+
+  # The first event has no preceding zero. Later increments still page and a counter reset alone stays quiet.
+  - interval: 1m
+    input_series:
+      - series: 'muster_procedure_bugs_total{cluster_id="cluster-a", cluster_type="management_cluster", installation="install-a", namespace="workflows", pipeline="testing", provider="$provider", procedure="release"}'
+        values: "_ _ 1x17 2x19 0x20"
+      - series: 'muster_trigger_gaps_total{cluster_id="cluster-a", cluster_type="management_cluster", installation="install-a", namespace="workflows", pipeline="testing", provider="$provider"}'
+        values: "_ _ 1x48"
+      - series: 'muster_procedure_held_writes_total{cluster_id="cluster-a", cluster_type="management_cluster", installation="install-a", namespace="workflows", pipeline="testing", provider="$provider", exported_namespace="work", procedure="release", mode="dryRun"}'
+        values: "0+1x52"
+      - series: 'muster_procedure_held_writes_total{cluster_id="cluster-a", cluster_type="management_cluster", installation="install-a", namespace="workflows", pipeline="testing", provider="$provider", exported_namespace="work", procedure="release", mode="live"}'
+        values: "_ _ 1x48"
+    alert_rule_test:
+      - alertname: MusterDurableRunBug
+        eval_time: 1m
+        exp_alerts: []
+      - alertname: MusterDurableLiveWriteHeld
+        eval_time: 1m
+        exp_alerts: []
+      - alertname: MusterDurableTriggerGap
+        eval_time: 1m
+        exp_alerts: []
+      - alertname: MusterDurableRunBug
+        eval_time: 2m
+        exp_alerts:
+          - exp_labels:
+              <<: *page
+              procedure: release
+            exp_annotations:
+              description: "Muster recorded a new Bug condition for procedure release on install-a. Inspect the parked run and its last call."
+              runbook_url: "https://github.com/giantswarm/muster/blob/main/docs/explanation/components/durable-runs.md#operating-a-run"
+              __dashboardUid__: agent-platform-overview
+              dashboardQueryParams: "orgId=1"
+      - alertname: MusterDurableLiveWriteHeld
+        eval_time: 2m
+        exp_alerts:
+          - exp_labels:
+              <<: *page
+              exported_namespace: work
+              procedure: release
+            exp_annotations:
+              description: "Muster recorded a held write for live procedure release on install-a. Inspect the run mode and the held call in its history."
+              runbook_url: "https://github.com/giantswarm/muster/blob/main/docs/explanation/components/durable-runs.md#operating-a-run"
+              __dashboardUid__: agent-platform-overview
+              dashboardQueryParams: "orgId=1"
+      - alertname: MusterDurableTriggerGap
+        eval_time: 2m
+        exp_alerts:
+          - exp_labels: *page
+            exp_annotations:
+              description: "A muster trigger in workflows on install-a recorded a new gap in its source log. Inspect Trigger conditions and check which events need replay."
+              runbook_url: "https://github.com/giantswarm/muster/blob/main/docs/explanation/components/durable-runs.md#triggers"
+              __dashboardUid__: agent-platform-overview
+              dashboardQueryParams: "orgId=1"
+      - alertname: MusterDurableRunBug
+        eval_time: 19m
+        exp_alerts: []
+      - alertname: MusterDurableRunBug
+        eval_time: 22m
+        exp_alerts:
+          - exp_labels:
+              <<: *page
+              procedure: release
+            exp_annotations:
+              description: "Muster recorded a new Bug condition for procedure release on install-a. Inspect the parked run and its last call."
+              runbook_url: "https://github.com/giantswarm/muster/blob/main/docs/explanation/components/durable-runs.md#operating-a-run"
+              __dashboardUid__: agent-platform-overview
+              dashboardQueryParams: "orgId=1"
+      - alertname: MusterDurableRunBug
+        eval_time: 42m
+        exp_alerts: []
+      - alertname: MusterDurableLiveWriteHeld
+        eval_time: 22m
+        exp_alerts: []
+      - alertname: MusterDurableTriggerGap
+        eval_time: 22m
+        exp_alerts: []
+
+  # Changing scrape metadata on a running pod does not turn an old bug count into a new event.
+  - interval: 1m
+    input_series:
+      - series: 'muster_procedure_bugs_total{cluster_type="management_cluster", cluster_id="cluster-a", installation="install-a", namespace="workflows", pod="muster-0", procedure="release", service="previous"}'
+        values: "7x20 stale"
+      - series: 'muster_procedure_bugs_total{cluster_type="management_cluster", cluster_id="cluster-a", installation="install-a", namespace="workflows", pod="muster-0", procedure="release", service="current"}'
+        values: "_x21 7x20"
+    alert_rule_test:
+      - alertname: MusterDurableRunBug
+        eval_time: 25m
+        exp_alerts: []
+
+  # A sampled Stalled condition survives grouping delay. A wait muster neither moves on nor stalls pages after ten
+  # minutes; a wait re-observed within the grace, or one muster stalls, does not page as a wait.
+  - interval: 1m
+    input_series:
+      - series: 'muster_procedure_stalls{cluster_id="cluster-a", cluster_type="management_cluster", installation="install-a", namespace="workflows", pipeline="testing", provider="$provider", exported_namespace="work", procedure="release"}'
+        values: "0x1 1 0x22"
+      - series: 'muster_procedure_waits_past_deadline{cluster_id="cluster-a", cluster_type="management_cluster", installation="install-a", namespace="workflows", pipeline="testing", provider="$provider", exported_namespace="work", procedure="release"}'
+        values: "0x24"
+      - series: 'muster_procedure_stalls{cluster_id="cluster-a", cluster_type="management_cluster", installation="install-a", namespace="workflows", pipeline="testing", provider="$provider", exported_namespace="work", procedure="deploy"}'
+        values: "0x24"
+      - series: 'muster_procedure_waits_past_deadline{cluster_id="cluster-a", cluster_type="management_cluster", installation="install-a", namespace="workflows", pipeline="testing", provider="$provider", exported_namespace="work", procedure="deploy"}'
+        values: "0 1x14 0x9"
+      - series: 'muster_procedure_stalls{cluster_id="cluster-a", cluster_type="management_cluster", installation="install-a", namespace="workflows", pipeline="testing", provider="$provider", exported_namespace="work", procedure="approve"}'
+        values: "0x6 1x18"
+      - series: 'muster_procedure_waits_past_deadline{cluster_id="cluster-a", cluster_type="management_cluster", installation="install-a", namespace="workflows", pipeline="testing", provider="$provider", exported_namespace="work", procedure="approve"}'
+        values: "0 1x23"
+      - series: 'muster_procedure_stalls{cluster_id="cluster-a", cluster_type="management_cluster", installation="install-a", namespace="workflows", pipeline="testing", provider="$provider", exported_namespace="work", procedure="build"}'
+        values: "0x24"
+      - series: 'muster_procedure_waits_past_deadline{cluster_id="cluster-a", cluster_type="management_cluster", installation="install-a", namespace="workflows", pipeline="testing", provider="$provider", exported_namespace="work", procedure="build"}'
+        values: "0 1x3 0x20"
+    alert_rule_test:
+      - alertname: MusterDurableRunStalled
+        eval_time: 0m
+        exp_alerts: []
+      - alertname: MusterDurableRunStalled
+        eval_time: 5m
+        exp_alerts:
+          - exp_labels:
+              <<: *page
+              exported_namespace: work
+              procedure: release
+            exp_annotations:
+              description: "Muster observed a stalled run of procedure release on install-a. Check its followed task heartbeat and the last observation of its wait."
+              runbook_url: "https://github.com/giantswarm/muster/blob/main/docs/explanation/components/durable-runs.md#long-steps"
+              __dashboardUid__: agent-platform-overview
+              dashboardQueryParams: "orgId=1"
+      - alertname: MusterDurableRunStalled
+        eval_time: 14m
+        exp_alerts:
+          - exp_labels:
+              <<: *page
+              exported_namespace: work
+              procedure: approve
+            exp_annotations:
+              description: "Muster observed a stalled run of procedure approve on install-a. Check its followed task heartbeat and the last observation of its wait."
+              runbook_url: "https://github.com/giantswarm/muster/blob/main/docs/explanation/components/durable-runs.md#long-steps"
+              __dashboardUid__: agent-platform-overview
+              dashboardQueryParams: "orgId=1"
+      - alertname: MusterDurableWaitPastDeadline
+        eval_time: 5m
+        exp_alerts: []
+      - alertname: MusterDurableWaitPastDeadline
+        eval_time: 10m
+        exp_alerts: []
+      - alertname: MusterDurableWaitPastDeadline
+        eval_time: 11m
+        exp_alerts:
+          - exp_labels:
+              <<: *page
+              exported_namespace: work
+              procedure: deploy
+            exp_annotations:
+              description: "Muster has reported overdue waits for procedure deploy on install-a for ten minutes without stalling them. Check that the durable-run controller is reconciling, then the wait deadlines and the most recent source answers."
+              runbook_url: "https://github.com/giantswarm/muster/blob/main/docs/explanation/components/durable-runs.md#long-steps"
+              __dashboardUid__: agent-platform-overview
+              dashboardQueryParams: "orgId=1"
+      - alertname: MusterDurableWaitPastDeadline
+        eval_time: 17m
+        exp_alerts: []
+      - alertname: MusterDurableWaitPastDeadline
+        eval_time: 22m
+        exp_alerts: []
+
+  # Compare like states and modes. Long-tailed states beyond the last finite bucket and sparse histories have no usable baseline.
+  - interval: 1m
+    input_series:
+      - series: 'muster_procedure_run_state_age_seconds{cluster_id="cluster-a", cluster_type="management_cluster", installation="install-a", namespace="workflows", pipeline="testing", provider="$provider", procedure="release", state="review", mode="live", exported_namespace="work"}'
+        values: "60x14 500x10 30x16"
+      - series: 'muster_procedure_state_duration_seconds_bucket{cluster_id="cluster-a", cluster_type="management_cluster", installation="install-a", namespace="workflows", pipeline="testing", provider="$provider", procedure="release", state="review", mode="live", le="60"}'
+        values: "0+1x41"
+      - series: 'muster_procedure_state_duration_seconds_bucket{cluster_id="cluster-a", cluster_type="management_cluster", installation="install-a", namespace="workflows", pipeline="testing", provider="$provider", procedure="release", state="review", mode="live", le="300"}'
+        values: "0+1x41"
+      - series: 'muster_procedure_state_duration_seconds_bucket{cluster_id="cluster-a", cluster_type="management_cluster", installation="install-a", namespace="workflows", pipeline="testing", provider="$provider", procedure="release", state="review", mode="live", le="+Inf"}'
+        values: "0+1x41"
+      - series: 'muster_procedure_state_duration_seconds_count{cluster_id="cluster-a", cluster_type="management_cluster", installation="install-a", namespace="workflows", pipeline="testing", provider="$provider", procedure="release", state="review", mode="live"}'
+        values: "0+1x41"
+      - series: 'muster_procedure_run_state_age_seconds{cluster_id="cluster-a", cluster_type="management_cluster", installation="install-a", namespace="workflows", pipeline="testing", provider="$provider", procedure="release", state="approval", mode="live", exported_namespace="work"}'
+        values: "10000x41"
+      - series: 'muster_procedure_state_duration_seconds_bucket{cluster_id="cluster-a", cluster_type="management_cluster", installation="install-a", namespace="workflows", pipeline="testing", provider="$provider", procedure="release", state="approval", mode="live", le="60"}'
+        values: "0x41"
+      - series: 'muster_procedure_state_duration_seconds_bucket{cluster_id="cluster-a", cluster_type="management_cluster", installation="install-a", namespace="workflows", pipeline="testing", provider="$provider", procedure="release", state="approval", mode="live", le="300"}'
+        values: "0x41"
+      - series: 'muster_procedure_state_duration_seconds_bucket{cluster_id="cluster-a", cluster_type="management_cluster", installation="install-a", namespace="workflows", pipeline="testing", provider="$provider", procedure="release", state="approval", mode="live", le="+Inf"}'
+        values: "0+1x41"
+      - series: 'muster_procedure_state_duration_seconds_count{cluster_id="cluster-a", cluster_type="management_cluster", installation="install-a", namespace="workflows", pipeline="testing", provider="$provider", procedure="release", state="approval", mode="live"}'
+        values: "0+1x41"
+      - series: 'muster_procedure_run_state_age_seconds{cluster_id="cluster-a", cluster_type="management_cluster", installation="install-a", namespace="workflows", pipeline="testing", provider="$provider", procedure="release", state="review", mode="dryRun", exported_namespace="work"}'
+        values: "1000x41"
+      - series: 'muster_procedure_state_duration_seconds_bucket{cluster_id="cluster-a", cluster_type="management_cluster", installation="install-a", namespace="workflows", pipeline="testing", provider="$provider", procedure="release", state="review", mode="dryRun", le="60"}'
+        values: "0 1x40"
+      - series: 'muster_procedure_state_duration_seconds_bucket{cluster_id="cluster-a", cluster_type="management_cluster", installation="install-a", namespace="workflows", pipeline="testing", provider="$provider", procedure="release", state="review", mode="dryRun", le="300"}'
+        values: "0 1x40"
+      - series: 'muster_procedure_state_duration_seconds_bucket{cluster_id="cluster-a", cluster_type="management_cluster", installation="install-a", namespace="workflows", pipeline="testing", provider="$provider", procedure="release", state="review", mode="dryRun", le="+Inf"}'
+        values: "0 1x40"
+      - series: 'muster_procedure_state_duration_seconds_count{cluster_id="cluster-a", cluster_type="management_cluster", installation="install-a", namespace="workflows", pipeline="testing", provider="$provider", procedure="release", state="review", mode="dryRun"}'
+        values: "0 1x40"
+    alert_rule_test:
+      - alertname: MusterDurableRunStateTooOld
+        eval_time: 14m
+        exp_alerts: []
+      - alertname: MusterDurableRunStateTooOld
+        eval_time: 21m
+        exp_alerts:
+          - exp_labels:
+              <<: *page
+              mode: live
+              procedure: release
+              state: review
+            exp_annotations:
+              description: "An open run of release in live mode on install-a has stayed in review unusually long. Compare the run history with recent exits from that state."
+              runbook_url: "https://github.com/giantswarm/muster/blob/main/docs/explanation/components/durable-runs.md#operating-a-run"
+              __dashboardUid__: agent-platform-overview
+              dashboardQueryParams: "orgId=1"
+      - alertname: MusterDurableRunStateTooOld
+        eval_time: 30m
+        exp_alerts: []
+
+  # One failed poll leaves a source unobserved until its next poll, up to the ten-minute maximum interval, and does
+  # not page. A source failing for longer pages, as does one whose last answer stays older than fifteen minutes.
+  - interval: 1m
+    input_series:
+      - series: 'muster_observation_unobserved{cluster_id="cluster-a", cluster_type="management_cluster", installation="install-a", namespace="workflows", pipeline="testing", provider="$provider", exported_namespace="work", server="tracker", tool="status"}'
+        values: "0x1 1x10 0x15"
+      - series: 'muster_observation_unobserved{cluster_id="cluster-a", cluster_type="management_cluster", installation="install-a", namespace="workflows", pipeline="testing", provider="$provider", exported_namespace="work", server="tracker", tool="lookup"}'
+        values: "0x1 1x20 0x5"
+      - series: 'muster_observation_freshness_seconds{cluster_id="cluster-a", cluster_type="management_cluster", installation="install-a", namespace="workflows", pipeline="testing", provider="$provider", exported_namespace="work", server="tracker", event="changes"}'
+        values: "120x1 960x20 60x5"
+      - series: 'muster_observation_unobserved{cluster_id="cluster-a", cluster_type="management_cluster", installation="install-a", namespace="workflows", pipeline="testing", provider="$provider", exported_namespace="work", server="tracker", event="changes"}'
+        values: "0x27"
+      - series: 'muster_observation_freshness_seconds{cluster_id="cluster-a", cluster_type="management_cluster", installation="install-a", namespace="workflows", pipeline="testing", provider="$provider", exported_namespace="work", server="tracker", event="pushes"}'
+        values: "120x1 960x10 60x15"
+    alert_rule_test:
+      - alertname: MusterDurableObservationUnhealthy
+        eval_time: 12m
+        exp_alerts: []
+      - alertname: MusterDurableObservationUnhealthy
+        eval_time: 16m
+        exp_alerts: []
+      - alertname: MusterDurableObservationUnhealthy
+        eval_time: 17m
+        exp_alerts:
+          - exp_labels:
+              <<: *page
+              exported_namespace: work
+              server: tracker
+              tool: lookup
+            exp_annotations:
+              description: "Muster in workflows on install-a has a persistently failed or overdue observation from tracker (tool 'lookup', event ''). Check the source and its poll interval."
+              runbook_url: "https://github.com/giantswarm/muster/blob/main/docs/explanation/components/durable-runs.md#shared-observations"
+              __dashboardUid__: agent-platform-overview
+              dashboardQueryParams: "orgId=1"
+          - exp_labels:
+              <<: *page
+              event: changes
+              exported_namespace: work
+              server: tracker
+            exp_annotations:
+              description: "Muster in workflows on install-a has a persistently failed or overdue observation from tracker (tool '', event 'changes'). Check the source and its poll interval."
+              runbook_url: "https://github.com/giantswarm/muster/blob/main/docs/explanation/components/durable-runs.md#shared-observations"
+              __dashboardUid__: agent-platform-overview
+              dashboardQueryParams: "orgId=1"
+      - alertname: MusterDurableObservationUnhealthy
+        eval_time: 23m
+        exp_alerts: []
+
+  # Discovered targets may fail scraping or return an empty registry. Beekeeper pages; a muster with durable runs off
+  # (no durable metric ever) does not, while its scrape fails or once its session-store gauge returns.
+  - interval: 1m
+    input_series:
+      - series: 'up{cluster_id="cluster-a", cluster_type="management_cluster", installation="install-a", namespace="workflows", pipeline="testing", provider="$provider", job="workflows/muster", container="muster", endpoint="metrics"}'
+        values: "0x11 1x12"
+      - series: 'muster_session_store_backend{cluster_id="cluster-a", cluster_type="management_cluster", installation="install-a", namespace="workflows", pipeline="testing", provider="$provider", job="workflows/muster", container="muster", endpoint="metrics", backend="memory"}'
+        values: "_x13 1x10"
+      - series: 'up{cluster_id="cluster-a", cluster_type="management_cluster", installation="install-a", namespace="workflows", pipeline="testing", provider="$provider", job="workflows/beekeeper", container="beekeeper", endpoint="metrics"}'
+        values: "1x23"
+      - series: 'beekeeper_time_to_place_seconds_count{cluster_id="cluster-a", cluster_type="management_cluster", installation="install-a", namespace="workflows", pipeline="testing", provider="$provider", job="workflows/beekeeper", container="beekeeper", endpoint="metrics"}'
+        values: "_x13 0x10"
+      - series: 'up{cluster_id="cluster-a", cluster_type="management_cluster", installation="install-a", namespace="workflows", pipeline="testing", provider="$provider", job="workflows/other", container="other", endpoint="metrics"}'
+        values: "0x23"
+      - series: 'up{cluster_id="cluster-a", cluster_type="management_cluster", installation="install-a", namespace="workflows", pipeline="testing", provider="$provider", job="api-only", container="beekeeper", endpoint="api"}'
+        values: "0x23"
+      - series: 'up{cluster_id="cluster-a", cluster_type="workload_cluster", installation="install-a", namespace="workflows", pipeline="testing", provider="$provider", job="workflows/muster", container="muster", endpoint="metrics"}'
+        values: "0x23"
+      - series: 'up{cluster_id="cluster-b", cluster_type="management_cluster", installation="install-b", namespace="workflows", pipeline="testing", provider="$provider", job="workflows/beekeeper", container="beekeeper", endpoint="metrics"}'
+        values: "1x23"
+      - series: 'beekeeper_time_to_place_seconds_count{cluster_id="cluster-b", cluster_type="management_cluster", installation="install-b", namespace="workflows", pipeline="testing", provider="$provider", job="workflows/beekeeper", container="beekeeper", endpoint="metrics"}'
+        values: "0x23"
+      - series: 'beekeeper_invariant_tasks_not_offered_in_time{cluster_id="cluster-b", cluster_type="management_cluster", installation="install-b", namespace="workflows", pipeline="testing", provider="$provider", job="workflows/beekeeper", container="beekeeper", endpoint="metrics"}'
+        values: "0x23"
+    alert_rule_test:
+      - alertname: MusterMetricsMissing
+        eval_time: 9m
+        exp_alerts: []
+      - alertname: BeekeeperMetricsMissing
+        eval_time: 9m
+        exp_alerts: []
+      - alertname: MusterMetricsMissing
+        eval_time: 11m
+        exp_alerts: []
+      - alertname: BeekeeperMetricsMissing
+        eval_time: 11m
+        exp_alerts:
+          - exp_labels:
+              <<: *page
+              job: workflows/beekeeper
+            exp_annotations:
+              description: "Beekeeper metrics targets in workflows on install-a have reported no placement histogram for ten minutes. Check scrape job workflows/beekeeper and the metrics listener."
+              runbook_url: "https://intranet.giantswarm.io/docs/support-and-ops/runbooks/job-scraping-failure/?INSTALLATION=install-a&CLUSTER=cluster-a"
+              __dashboardUid__: agent-platform-overview
+              dashboardQueryParams: "orgId=1"
+      - alertname: BeekeeperCoordinatorNotReady
+        eval_time: 11m
+        exp_alerts: []
+      - alertname: MusterMetricsMissing
+        eval_time: 17m
+        exp_alerts: []
+      - alertname: BeekeeperMetricsMissing
+        eval_time: 17m
+        exp_alerts: []
+      - alertname: MusterDurableNoLeader
+        eval_time: 17m
+        exp_alerts: []
+
+  # An election counter proves durable procedures are enabled even if the leader gauge drops out of an otherwise healthy scrape.
+  - interval: 1m
+    input_series:
+      - series: 'up{cluster_id="cluster-a", cluster_type="management_cluster", installation="install-a", namespace="workflows", pipeline="testing", provider="$provider", container="muster", endpoint="metrics", job="workflows/muster"}'
+        values: "1x30"
+      - series: 'muster_session_store_backend{cluster_id="cluster-a", cluster_type="management_cluster", installation="install-a", namespace="workflows", pipeline="testing", provider="$provider", container="muster", endpoint="metrics", job="workflows/muster", backend="memory"}'
+        values: "1x30"
+      - series: 'muster_procedure_controller_leader_decisions_total{cluster_id="cluster-a", cluster_type="management_cluster", installation="install-a", namespace="workflows", pipeline="testing", provider="$provider", container="muster", endpoint="metrics", job="workflows/muster", lease="muster", decision="acquired"}'
+        values: "1x30"
+      - series: 'muster_procedure_controller_leader{cluster_id="cluster-a", cluster_type="management_cluster", installation="install-a", namespace="workflows", pipeline="testing", provider="$provider", container="muster", endpoint="metrics", job="workflows/muster", lease="muster"}'
+        values: "1x5 stale _x13 1x10"
+    alert_rule_test:
+      - alertname: MusterMetricsMissing
+        eval_time: 14m
+        exp_alerts: []
+      - alertname: MusterMetricsMissing
+        eval_time: 18m
+        exp_alerts:
+          - exp_labels:
+              <<: *page
+              job: workflows/muster
+            exp_annotations:
+              description: "Muster in workflows on install-a runs durable runs, but scrape job workflows/muster has returned no durable leader gauge for ten minutes. Check the metrics listener and the scrape target."
+              runbook_url: "https://intranet.giantswarm.io/docs/support-and-ops/runbooks/job-scraping-failure/?INSTALLATION=install-a&CLUSTER=cluster-a"
+              __dashboardUid__: agent-platform-overview
+              dashboardQueryParams: "orgId=1"
+      - alertname: MusterMetricsMissing
+        eval_time: 22m
+        exp_alerts: []
+
+  # A muster that ran durable runs and whose scrape then fails pages. Restarted with durable runs off, it exports the
+  # session-store gauge and no durable metric, and the page resolves.
+  - interval: 1m
+    input_series:
+      - series: 'up{cluster_id="cluster-a", cluster_type="management_cluster", installation="install-a", namespace="workflows", pipeline="testing", provider="$provider", container="muster", endpoint="metrics", job="workflows/muster"}'
+        values: "1x5 0x15 1x15"
+      - series: 'muster_session_store_backend{cluster_id="cluster-a", cluster_type="management_cluster", installation="install-a", namespace="workflows", pipeline="testing", provider="$provider", container="muster", endpoint="metrics", job="workflows/muster", backend="valkey"}'
+        values: "1x5 stale _x14 1x15"
+      - series: 'muster_procedure_controller_leader_decisions_total{cluster_id="cluster-a", cluster_type="management_cluster", installation="install-a", namespace="workflows", pipeline="testing", provider="$provider", container="muster", endpoint="metrics", job="workflows/muster", lease="muster", decision="acquired"}'
+        values: "1x5 stale"
+      - series: 'muster_procedure_controller_leader{cluster_id="cluster-a", cluster_type="management_cluster", installation="install-a", namespace="workflows", pipeline="testing", provider="$provider", container="muster", endpoint="metrics", job="workflows/muster", lease="muster"}'
+        values: "1x5 stale"
+    alert_rule_test:
+      - alertname: MusterMetricsMissing
+        eval_time: 5m
+        exp_alerts: []
+      - alertname: MusterMetricsMissing
+        eval_time: 15m
+        exp_alerts: []
+      - alertname: MusterMetricsMissing
+        eval_time: 17m
+        exp_alerts:
+          - exp_labels:
+              <<: *page
+              job: workflows/muster
+            exp_annotations:
+              description: "Muster in workflows on install-a runs durable runs, but scrape job workflows/muster has returned no durable leader gauge for ten minutes. Check the metrics listener and the scrape target."
+              runbook_url: "https://intranet.giantswarm.io/docs/support-and-ops/runbooks/job-scraping-failure/?INSTALLATION=install-a&CLUSTER=cluster-a"
+              __dashboardUid__: agent-platform-overview
+              dashboardQueryParams: "orgId=1"
+      - alertname: MusterDurableNoLeader
+        eval_time: 17m
+        exp_alerts: []
+      - alertname: MusterMetricsMissing
+        eval_time: 25m
+        exp_alerts: []
+
+  # A standby exports the unlabelled histogram from startup. Only the ready coordinator supplies invariant gauges, even on an idle installation.
+  - interval: 1m
+    input_series:
+      - series: 'up{cluster_id="cluster-a", cluster_type="management_cluster", installation="install-a", namespace="workflows", pipeline="testing", provider="$provider", job="workflows/beekeeper", container="beekeeper", endpoint="metrics", pod="a"}'
+        values: "1x35"
+      - series: 'up{cluster_id="cluster-a", cluster_type="management_cluster", installation="install-a", namespace="workflows", pipeline="testing", provider="$provider", job="workflows/beekeeper", container="beekeeper", endpoint="metrics", pod="b"}'
+        values: "1x35"
+      - series: 'beekeeper_time_to_place_seconds_count{cluster_id="cluster-a", cluster_type="management_cluster", installation="install-a", namespace="workflows", pipeline="testing", provider="$provider", job="workflows/beekeeper", container="beekeeper", endpoint="metrics", pod="a"}'
+        values: "0x35"
+      - series: 'beekeeper_time_to_place_seconds_count{cluster_id="cluster-a", cluster_type="management_cluster", installation="install-a", namespace="workflows", pipeline="testing", provider="$provider", job="workflows/beekeeper", container="beekeeper", endpoint="metrics", pod="b"}'
+        values: "0x35"
+      - series: 'beekeeper_invariant_tasks_not_offered_in_time{cluster_id="cluster-a", cluster_type="management_cluster", installation="install-a", namespace="workflows", pipeline="testing", provider="$provider", job="workflows/beekeeper", container="beekeeper", endpoint="metrics", pod="a"}'
+        values: "0x8 stale"
+      - series: 'beekeeper_invariant_tasks_not_offered_in_time{cluster_id="cluster-a", cluster_type="management_cluster", installation="install-a", namespace="workflows", pipeline="testing", provider="$provider", job="workflows/beekeeper", container="beekeeper", endpoint="metrics", pod="b"}'
+        values: "_x10 0x3 stale _x8 0x10"
+    alert_rule_test:
+      - alertname: BeekeeperCoordinatorNotReady
+        eval_time: 4m
+        exp_alerts: []
+      - alertname: BeekeeperCoordinatorNotReady
+        eval_time: 10m
+        exp_alerts: []
+      - alertname: BeekeeperCoordinatorNotReady
+        eval_time: 16m
+        exp_alerts: []
+      - alertname: BeekeeperCoordinatorNotReady
+        eval_time: 21m
+        exp_alerts:
+          - exp_labels:
+              <<: *page
+              job: workflows/beekeeper
+            exp_annotations:
+              description: "Beekeeper in workflows on install-a is exporting process metrics, but no replica has reported a ready coordinator for five minutes. Check the Lease, /readyz and the initial state load."
+              runbook_url: "https://github.com/giantswarm/beekeeper/blob/main/docs/operations.md#leader-election"
+              __dashboardUid__: agent-platform-overview
+              dashboardQueryParams: "orgId=1"
+      - alertname: BeekeeperCoordinatorNotReady
+        eval_time: 26m
+        exp_alerts: []
+      - alertname: BeekeeperMetricsMissing
+        eval_time: 21m
+        exp_alerts: []
+
+  # Without a component scrape target, even an unrelated failed target creates no missing-metrics or readiness alert.
+  - interval: 1m
+    input_series:
+      - series: 'up{cluster_id="cluster-a", cluster_type="management_cluster", installation="install-a", namespace="workflows", pipeline="testing", provider="$provider", job="workflows/other", container="other", endpoint="metrics"}'
+        values: "0x25"
+    alert_rule_test:
+      - alertname: MusterMetricsMissing
+        eval_time: 20m
+        exp_alerts: []
+      - alertname: BeekeeperMetricsMissing
+        eval_time: 20m
+        exp_alerts: []
+      - alertname: BeekeeperCoordinatorNotReady
+        eval_time: 20m
+        exp_alerts: []
+      - alertname: MusterDurableNoLeader
+        eval_time: 20m
+        exp_alerts: []
+      - alertname: MusterDurableWatchdog
+        eval_time: 20m
+        exp_alerts: []
+
+  # A single positive invariant scrape reaches the notification window. Zero is the healthy leader value.
+  - interval: 1m
+    input_series:
+      - series: 'beekeeper_invariant_tasks_not_offered_in_time{cluster_id="cluster-a", cluster_type="management_cluster", installation="install-a", namespace="workflows", pipeline="testing", provider="$provider"}'
+        values: "0x2 1 0x20"
+      - series: 'beekeeper_invariant_sessions_without_fresh_heartbeat{cluster_id="cluster-a", cluster_type="management_cluster", installation="install-a", namespace="workflows", pipeline="testing", provider="$provider"}'
+        values: "0x2 2 0x20"
+    alert_rule_test:
+      - alertname: BeekeeperTaskNotOfferedInTime
+        eval_time: 2m
+        exp_alerts: []
+      - alertname: BeekeeperSessionHeartbeatLost
+        eval_time: 2m
+        exp_alerts: []
+      - alertname: BeekeeperTaskNotOfferedInTime
+        eval_time: 8m
+        exp_alerts:
+          - exp_labels: *page
+            exp_annotations:
+              description: "Beekeeper on install-a found eligible work that went unoffered past the offer-answer lease. Check queued tasks, matching runners and coordinator writes."
+              runbook_url: "https://github.com/giantswarm/beekeeper/blob/main/docs/operations.md#metrics"
+              __dashboardUid__: agent-platform-overview
+              dashboardQueryParams: "orgId=1"
+      - alertname: BeekeeperSessionHeartbeatLost
+        eval_time: 8m
+        exp_alerts:
+          - exp_labels: *page
+            exp_annotations:
+              description: "Beekeeper on install-a found a started or running task whose session heartbeat expired. Check the runner connection and the coordinator lease-expiry timer."
+              runbook_url: "https://github.com/giantswarm/beekeeper/blob/main/docs/operations.md#metrics"
+              __dashboardUid__: agent-platform-overview
+              dashboardQueryParams: "orgId=1"
+      - alertname: BeekeeperTaskNotOfferedInTime
+        eval_time: 16m
+        exp_alerts: []
+      - alertname: BeekeeperSessionHeartbeatLost
+        eval_time: 16m
+        exp_alerts: []
+
+  # Refusals need a sustained rate. Only declined and unanswered offers contribute to the failure rate.
+  - interval: 1m
+    input_series:
+      - series: 'beekeeper_refusals_total{cluster_id="cluster-a", cluster_type="management_cluster", installation="install-a", namespace="workflows", pipeline="testing", provider="$provider", exported_endpoint="/mcp", reason="not_found"}'
+        values: "0+2x20 40x25"
+      - series: 'beekeeper_refusals_total{cluster_id="cluster-a", cluster_type="management_cluster", installation="install-a", namespace="workflows", pipeline="testing", provider="$provider", exported_endpoint="/mcp", reason="forbidden"}'
+        values: "0 1x44"
+      - series: 'beekeeper_offers_total{cluster_id="cluster-a", cluster_type="management_cluster", installation="install-a", namespace="workflows", pipeline="testing", provider="$provider", organization="work", outcome="declined"}'
+        values: "0+1x20 20x25"
+      - series: 'beekeeper_offers_total{cluster_id="cluster-a", cluster_type="management_cluster", installation="install-a", namespace="workflows", pipeline="testing", provider="$provider", organization="work", outcome="unanswered"}'
+        values: "0+1x20 20x25"
+      - series: 'beekeeper_offers_total{cluster_id="cluster-a", cluster_type="management_cluster", installation="install-a", namespace="workflows", pipeline="testing", provider="$provider", organization="healthy", outcome="accepted"}'
+        values: "0+5x45"
+      - series: 'beekeeper_offers_total{cluster_id="cluster-a", cluster_type="management_cluster", installation="install-a", namespace="workflows", pipeline="testing", provider="$provider", organization="healthy", outcome="withdrawn"}'
+        values: "0+5x45"
+    alert_rule_test:
+      - alertname: BeekeeperRefusalsHigh
+        eval_time: 4m
+        exp_alerts: []
+      - alertname: BeekeeperOffersFailing
+        eval_time: 4m
+        exp_alerts: []
+      - alertname: BeekeeperRefusalsHigh
+        eval_time: 18m
+        exp_alerts:
+          - exp_labels:
+              <<: *page
+              reason: not_found
+            exp_annotations:
+              description: "Beekeeper on install-a is refusing more than one request per minute for reason not_found. Check the audit logs for affected callers."
+              runbook_url: "https://github.com/giantswarm/beekeeper/blob/main/docs/operations.md#logs"
+              __dashboardUid__: agent-platform-overview
+              dashboardQueryParams: "orgId=1"
+      - alertname: BeekeeperOffersFailing
+        eval_time: 18m
+        exp_alerts:
+          - exp_labels:
+              <<: *page
+              organization: work
+            exp_annotations:
+              description: "Runners in organization work on install-a are declining or leaving unanswered more than one Beekeeper offer per five minutes. Inspect runner availability and offer answers."
+              runbook_url: "https://github.com/giantswarm/beekeeper/blob/main/docs/operations.md#metrics"
+              __dashboardUid__: agent-platform-overview
+              dashboardQueryParams: "orgId=1"
+      - alertname: BeekeeperRefusalsHigh
+        eval_time: 42m
+        exp_alerts: []
+      - alertname: BeekeeperOffersFailing
+        eval_time: 42m
+        exp_alerts: []
+
+  # At least ten completed placements are needed. Fast placements and an idle histogram stay quiet.
+  - interval: 1m
+    input_series:
+      - series: 'beekeeper_time_to_place_seconds_count{cluster_id="cluster-a", cluster_type="management_cluster", installation="install-a", namespace="workflows", pipeline="testing", provider="$provider"}'
+        values: "0+2x20 40+20x30"
+      - series: 'beekeeper_time_to_place_seconds_bucket{cluster_id="cluster-a", cluster_type="management_cluster", installation="install-a", namespace="workflows", pipeline="testing", provider="$provider", le="102.4"}'
+        values: "0+1x20 20+20x30"
+      - series: 'beekeeper_time_to_place_seconds_count{cluster_id="cluster-a", cluster_type="management_cluster", installation="install-a", namespace="quiet", pipeline="testing", provider="$provider"}'
+        values: "0 1x49"
+      - series: 'beekeeper_time_to_place_seconds_bucket{cluster_id="cluster-a", cluster_type="management_cluster", installation="install-a", namespace="quiet", pipeline="testing", provider="$provider", le="102.4"}'
+        values: "0x50"
+      - series: 'beekeeper_time_to_place_seconds_count{cluster_id="cluster-a", cluster_type="management_cluster", installation="install-a", namespace="idle", pipeline="testing", provider="$provider"}'
+        values: "0x50"
+      - series: 'beekeeper_time_to_place_seconds_bucket{cluster_id="cluster-a", cluster_type="management_cluster", installation="install-a", namespace="idle", pipeline="testing", provider="$provider", le="102.4"}'
+        values: "0x50"
+    alert_rule_test:
+      - alertname: BeekeeperPlacementSlow
+        eval_time: 3m
+        exp_alerts: []
+      - alertname: BeekeeperPlacementSlow
+        eval_time: 18m
+        exp_alerts:
+          - exp_labels: *page
+            exp_annotations:
+              description: "Over 10% of Beekeeper placements on install-a took longer than 102.4 seconds in the last half hour. Check queue holds, slot availability and recent offers."
+              runbook_url: "https://github.com/giantswarm/beekeeper/blob/main/docs/operations.md#metrics"
+              __dashboardUid__: agent-platform-overview
+              dashboardQueryParams: "orgId=1"
+      - alertname: BeekeeperPlacementSlow
+        eval_time: 49m
+        exp_alerts: []

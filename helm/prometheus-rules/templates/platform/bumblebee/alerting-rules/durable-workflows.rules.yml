@@ -1,0 +1,424 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  labels:
+    {{- include "labels.common" . | nindent 4 }}
+  name: durable-workflows.rules
+  namespace: {{ .Values.namespace }}
+spec:
+  groups:
+  - name: durable-workflows
+    rules:
+    - alert: MusterDurableNoLeader
+      annotations:
+        description: '{{`No muster replica in {{ $labels.namespace }} on {{ $labels.installation }} has held a valid durable-run lease for five minutes. Check the Lease and the history database.`}}'
+        runbook_url: https://github.com/giantswarm/muster/blob/main/docs/explanation/components/durable-runs.md#leadership
+        __dashboardUid__: agent-platform-overview
+        dashboardQueryParams: "orgId=1"
+      expr: |
+        max by (cluster_id, cluster_type, installation, namespace, pipeline, provider) (
+          muster_procedure_controller_leader{cluster_type="management_cluster", lease="muster"}
+        ) == 0
+      for: 5m
+      labels:
+        all_pipelines: "true"
+        area: platform
+        cancel_if_outside_working_hours: "true"
+        severity: page
+        team: bumblebee
+        topic: agent-platform
+    # Fires for as long as a replica leads, for a dead-man's switch outside the
+    # cluster. No Alertmanager receiver takes it yet: the installation's
+    # Heartbeat stays the external check. severity none and no all_pipelines
+    # keep a healthy leader out of every paging and Slack route.
+    - alert: MusterDurableWatchdog
+      annotations:
+        description: '{{`A muster replica in {{ $labels.namespace }} on {{ $labels.installation }} holds the durable-run lease.`}}'
+        runbook_url: https://github.com/giantswarm/muster/blob/main/docs/explanation/components/durable-runs.md#leadership
+        __dashboardUid__: agent-platform-overview
+        dashboardQueryParams: "orgId=1"
+      expr: |
+        max by (cluster_id, cluster_type, installation, namespace, pipeline, provider) (
+          muster_procedure_controller_leader{cluster_type="management_cluster", lease="muster"}
+        ) == 1
+      labels:
+        area: platform
+        severity: none
+        team: bumblebee
+        topic: agent-platform
+    # A conflict is a status write that lost an optimistic-concurrency race
+    # against a newer object; muster requeues it at once, so on a busy
+    # installation conflicts arrive in every window without anything failing.
+    - alert: MusterDurableReconcileErrors
+      annotations:
+        description: '{{`Muster in {{ $labels.namespace }} on {{ $labels.installation }} keeps reporting {{ $labels.reason }} errors reconciling {{ $labels.kind }} objects. Check the controller logs and affected resources.`}}'
+        runbook_url: https://github.com/giantswarm/muster/blob/main/docs/explanation/components/durable-runs.md#operating-a-run
+        __dashboardUid__: agent-platform-overview
+        dashboardQueryParams: "orgId=1"
+      expr: |
+        sum by (cluster_id, cluster_type, installation, namespace, pipeline, provider, kind, reason) (
+          increase(muster_procedure_reconcile_errors_total{cluster_type="management_cluster", reason!="conflict"}[5m])
+        ) > 0
+      for: 10m
+      labels:
+        all_pipelines: "true"
+        area: platform
+        cancel_if_outside_working_hours: "true"
+        severity: page
+        team: bumblebee
+        topic: agent-platform
+    # Event counters first appear on use. Include a newly seen positive series
+    # as well as increases, and look back an extra hour across scrape gaps.
+    - alert: MusterDurableRunBug
+      annotations:
+        description: '{{`Muster recorded a new Bug condition for procedure {{ $labels.procedure }} on {{ $labels.installation }}. Inspect the parked run and its last call.`}}'
+        runbook_url: https://github.com/giantswarm/muster/blob/main/docs/explanation/components/durable-runs.md#operating-a-run
+        __dashboardUid__: agent-platform-overview
+        dashboardQueryParams: "orgId=1"
+      expr: |
+        max by (cluster_id, cluster_type, installation, namespace, pipeline, provider, procedure) (
+          increase(muster_procedure_bugs_total{cluster_type="management_cluster"}[15m]) > 0
+          or
+          (muster_procedure_bugs_total{cluster_type="management_cluster"} > 0
+           unless on (cluster_id, installation, namespace, pod, procedure)
+             present_over_time(muster_procedure_bugs_total{cluster_type="management_cluster"}[1h] offset 15m))
+        )
+      labels:
+        all_pipelines: "true"
+        area: platform
+        cancel_if_outside_working_hours: "true"
+        severity: page
+        team: bumblebee
+        topic: agent-platform
+    - alert: MusterDurableLiveWriteHeld
+      annotations:
+        description: '{{`Muster recorded a held write for live procedure {{ $labels.procedure }} on {{ $labels.installation }}. Inspect the run mode and the held call in its history.`}}'
+        runbook_url: https://github.com/giantswarm/muster/blob/main/docs/explanation/components/durable-runs.md#operating-a-run
+        __dashboardUid__: agent-platform-overview
+        dashboardQueryParams: "orgId=1"
+      expr: |
+        max by (cluster_id, cluster_type, installation, namespace, pipeline, provider, exported_namespace, procedure) (
+          increase(muster_procedure_held_writes_total{cluster_type="management_cluster", mode="live"}[15m]) > 0
+          or
+          (muster_procedure_held_writes_total{cluster_type="management_cluster", mode="live"} > 0
+           unless on (cluster_id, installation, namespace, pod, exported_namespace, procedure, mode)
+             present_over_time(muster_procedure_held_writes_total{cluster_type="management_cluster", mode="live"}[1h] offset 15m))
+        )
+      labels:
+        all_pipelines: "true"
+        area: platform
+        cancel_if_outside_working_hours: "true"
+        severity: page
+        team: bumblebee
+        topic: agent-platform
+    - alert: MusterDurableTriggerGap
+      annotations:
+        description: '{{`A muster trigger in {{ $labels.namespace }} on {{ $labels.installation }} recorded a new gap in its source log. Inspect Trigger conditions and check which events need replay.`}}'
+        runbook_url: https://github.com/giantswarm/muster/blob/main/docs/explanation/components/durable-runs.md#triggers
+        __dashboardUid__: agent-platform-overview
+        dashboardQueryParams: "orgId=1"
+      expr: |
+        max by (cluster_id, cluster_type, installation, namespace, pipeline, provider) (
+          increase(muster_trigger_gaps_total{cluster_type="management_cluster"}[15m]) > 0
+          or
+          (muster_trigger_gaps_total{cluster_type="management_cluster"} > 0
+           unless on (cluster_id, installation, namespace, pod)
+             present_over_time(muster_trigger_gaps_total{cluster_type="management_cluster"}[1h] offset 15m))
+        )
+      labels:
+        all_pipelines: "true"
+        area: platform
+        cancel_if_outside_working_hours: "true"
+        severity: page
+        team: bumblebee
+        topic: agent-platform
+    - alert: MusterDurableRunStalled
+      annotations:
+        description: '{{`Muster observed a stalled run of procedure {{ $labels.procedure }} on {{ $labels.installation }}. Check its followed task heartbeat and the last observation of its wait.`}}'
+        runbook_url: https://github.com/giantswarm/muster/blob/main/docs/explanation/components/durable-runs.md#long-steps
+        __dashboardUid__: agent-platform-overview
+        dashboardQueryParams: "orgId=1"
+      expr: |
+        max by (cluster_id, cluster_type, installation, namespace, pipeline, provider, exported_namespace, procedure) (
+          max_over_time(muster_procedure_stalls{cluster_type="management_cluster"}[10m])
+        ) > 0
+      labels:
+        all_pipelines: "true"
+        area: platform
+        cancel_if_outside_working_hours: "true"
+        severity: page
+        team: bumblebee
+        topic: agent-platform
+    # Muster gives a wait five minutes past its deadline to be re-observed and
+    # then marks the run Stalled, which MusterDurableRunStalled pages. This
+    # alert is for the wait muster neither moved on nor stalled: ten minutes
+    # clears that grace, and a procedure already stalled pages only once.
+    - alert: MusterDurableWaitPastDeadline
+      annotations:
+        description: '{{`Muster has reported overdue waits for procedure {{ $labels.procedure }} on {{ $labels.installation }} for ten minutes without stalling them. Check that the durable-run controller is reconciling, then the wait deadlines and the most recent source answers.`}}'
+        runbook_url: https://github.com/giantswarm/muster/blob/main/docs/explanation/components/durable-runs.md#long-steps
+        __dashboardUid__: agent-platform-overview
+        dashboardQueryParams: "orgId=1"
+      expr: |
+        max by (cluster_id, cluster_type, installation, namespace, pipeline, provider, exported_namespace, procedure) (
+          muster_procedure_waits_past_deadline{cluster_type="management_cluster"}
+        ) > 0
+        unless on (cluster_id, namespace, exported_namespace, procedure)
+        max by (cluster_id, namespace, exported_namespace, procedure) (
+          muster_procedure_stalls{cluster_type="management_cluster"}
+        ) > 0
+      for: 10m
+      labels:
+        all_pipelines: "true"
+        area: platform
+        cancel_if_outside_working_hours: "true"
+        severity: page
+        team: bumblebee
+        topic: agent-platform
+    # State durations have no organization label. Pool the ages on the same
+    # labels as the histogram. Muster's process-wide seconds view ends at 300s;
+    # a quantile in +Inf is reported as 300s and cannot establish a baseline.
+    - alert: MusterDurableRunStateTooOld
+      annotations:
+        description: '{{`An open run of {{ $labels.procedure }} in {{ $labels.mode }} mode on {{ $labels.installation }} has stayed in {{ $labels.state }} unusually long. Compare the run history with recent exits from that state.`}}'
+        runbook_url: https://github.com/giantswarm/muster/blob/main/docs/explanation/components/durable-runs.md#operating-a-run
+        __dashboardUid__: agent-platform-overview
+        dashboardQueryParams: "orgId=1"
+      expr: |
+        max by (cluster_id, cluster_type, installation, namespace, pipeline, provider, mode, procedure, state) (
+          muster_procedure_run_state_age_seconds{cluster_type="management_cluster"}
+        )
+        > 3 * clamp_min((
+          histogram_quantile(0.9,
+            sum by (cluster_id, cluster_type, installation, namespace, pipeline, provider, mode, procedure, state, le) (
+              increase(muster_procedure_state_duration_seconds_bucket{cluster_type="management_cluster"}[6h])
+            )
+          )
+        ) < 300, 60)
+        and
+        sum by (cluster_id, cluster_type, installation, namespace, pipeline, provider, mode, procedure, state) (
+          increase(muster_procedure_state_duration_seconds_count{cluster_type="management_cluster"}[6h])
+        ) >= 10
+      for: 5m
+      labels:
+        all_pipelines: "true"
+        area: platform
+        cancel_if_outside_working_hours: "true"
+        severity: page
+        team: bumblebee
+        topic: agent-platform
+    # A source that fails keeps its pace, up to the ten-minute default maximum
+    # poll interval, so one failed poll leaves the source unobserved until the
+    # next. Fifteen minutes is longer than that interval: one failed poll does
+    # not page, a second failure in a row does. The same fifteen minutes bound
+    # the age of a source's last answer, for a source muster stops polling.
+    - alert: MusterDurableObservationUnhealthy
+      annotations:
+        description: '{{`Muster in {{ $labels.namespace }} on {{ $labels.installation }} has a persistently failed or overdue observation from {{ $labels.server }} (tool ''{{ $labels.tool }}'', event ''{{ $labels.event }}''). Check the source and its poll interval.`}}'
+        runbook_url: https://github.com/giantswarm/muster/blob/main/docs/explanation/components/durable-runs.md#shared-observations
+        __dashboardUid__: agent-platform-overview
+        dashboardQueryParams: "orgId=1"
+      expr: |
+        max by (cluster_id, cluster_type, installation, namespace, pipeline, provider, exported_namespace, server, tool, event) (
+          muster_observation_unobserved{cluster_type="management_cluster"}
+        ) > 0
+        or
+        max by (cluster_id, cluster_type, installation, namespace, pipeline, provider, exported_namespace, server, tool, event) (
+          muster_observation_freshness_seconds{cluster_type="management_cluster"}
+        ) > 15 * 60
+      for: 15m
+      labels:
+        all_pipelines: "true"
+        area: platform
+        cancel_if_outside_working_hours: "true"
+        severity: page
+        team: bumblebee
+        topic: agent-platform
+    # Durable runs are off by default, and muster then exports no durable
+    # metric at all, so this alert pages only for a muster known to run them:
+    # one whose job exports an election decision, or one that exported the
+    # leader gauge in the last day and now returns nothing, not even the
+    # session-store gauge every muster exports (a failing or empty scrape).
+    # A muster whose durable runs were turned off still exports the
+    # session-store gauge and no decision, and stays quiet. Whole jobs are
+    # compared, so a standby that reports the leader gauge suffices.
+    - alert: MusterMetricsMissing
+      annotations:
+        description: '{{`Muster in {{ $labels.namespace }} on {{ $labels.installation }} runs durable runs, but scrape job {{ $labels.job }} has returned no durable leader gauge for ten minutes. Check the metrics listener and the scrape target.`}}'
+        runbook_url: '{{`https://intranet.giantswarm.io/docs/support-and-ops/runbooks/job-scraping-failure/?INSTALLATION={{ $labels.installation }}&CLUSTER={{ $labels.cluster_id }}`}}'
+        __dashboardUid__: agent-platform-overview
+        dashboardQueryParams: "orgId=1"
+      expr: |
+        group by (cluster_id, cluster_type, installation, namespace, pipeline, provider, job) (
+          up{cluster_type="management_cluster", container="muster", endpoint="metrics"}
+        )
+        and
+        (
+          group by (cluster_id, cluster_type, installation, namespace, pipeline, provider, job) (
+            muster_procedure_controller_leader_decisions_total{cluster_type="management_cluster", container="muster", endpoint="metrics", lease="muster"}
+          )
+          or
+          (
+            group by (cluster_id, cluster_type, installation, namespace, pipeline, provider, job) (
+              present_over_time(muster_procedure_controller_leader{cluster_type="management_cluster", container="muster", endpoint="metrics", lease="muster"}[1d])
+            )
+            unless
+            group by (cluster_id, cluster_type, installation, namespace, pipeline, provider, job) (
+              muster_session_store_backend{cluster_type="management_cluster", container="muster", endpoint="metrics"}
+            )
+          )
+        )
+        unless
+        group by (cluster_id, cluster_type, installation, namespace, pipeline, provider, job) (
+          muster_procedure_controller_leader{cluster_type="management_cluster", container="muster", endpoint="metrics", lease="muster"}
+        )
+      for: 10m
+      labels:
+        all_pipelines: "true"
+        area: platform
+        cancel_if_outside_working_hours: "true"
+        severity: page
+        team: bumblebee
+        topic: agent-platform
+    - alert: BeekeeperMetricsMissing
+      annotations:
+        description: '{{`Beekeeper metrics targets in {{ $labels.namespace }} on {{ $labels.installation }} have reported no placement histogram for ten minutes. Check scrape job {{ $labels.job }} and the metrics listener.`}}'
+        runbook_url: '{{`https://intranet.giantswarm.io/docs/support-and-ops/runbooks/job-scraping-failure/?INSTALLATION={{ $labels.installation }}&CLUSTER={{ $labels.cluster_id }}`}}'
+        __dashboardUid__: agent-platform-overview
+        dashboardQueryParams: "orgId=1"
+      expr: |
+        group by (cluster_id, cluster_type, installation, namespace, pipeline, provider, job) (
+          up{cluster_type="management_cluster", container="beekeeper", endpoint="metrics"}
+        )
+        unless
+        group by (cluster_id, cluster_type, installation, namespace, pipeline, provider, job) (
+          beekeeper_time_to_place_seconds_count{cluster_type="management_cluster", container="beekeeper", endpoint="metrics"}
+        )
+      for: 10m
+      labels:
+        all_pipelines: "true"
+        area: platform
+        cancel_if_outside_working_hours: "true"
+        severity: page
+        team: bumblebee
+        topic: agent-platform
+    # Only a fenced, initialized coordinator emits the placement invariant, even
+    # with an empty queue. A standby still emits the placement histogram.
+    - alert: BeekeeperCoordinatorNotReady
+      annotations:
+        description: '{{`Beekeeper in {{ $labels.namespace }} on {{ $labels.installation }} is exporting process metrics, but no replica has reported a ready coordinator for five minutes. Check the Lease, /readyz and the initial state load.`}}'
+        runbook_url: https://github.com/giantswarm/beekeeper/blob/main/docs/operations.md#leader-election
+        __dashboardUid__: agent-platform-overview
+        dashboardQueryParams: "orgId=1"
+      expr: |
+        group by (cluster_id, cluster_type, installation, namespace, pipeline, provider, job) (
+          beekeeper_time_to_place_seconds_count{cluster_type="management_cluster", container="beekeeper", endpoint="metrics"}
+        )
+        unless
+        group by (cluster_id, cluster_type, installation, namespace, pipeline, provider, job) (
+          beekeeper_invariant_tasks_not_offered_in_time{cluster_type="management_cluster", container="beekeeper", endpoint="metrics"}
+        )
+      for: 5m
+      labels:
+        all_pipelines: "true"
+        area: platform
+        cancel_if_outside_working_hours: "true"
+        severity: page
+        team: bumblebee
+        topic: agent-platform
+    - alert: BeekeeperTaskNotOfferedInTime
+      annotations:
+        description: '{{`Beekeeper on {{ $labels.installation }} found eligible work that went unoffered past the offer-answer lease. Check queued tasks, matching runners and coordinator writes.`}}'
+        runbook_url: https://github.com/giantswarm/beekeeper/blob/main/docs/operations.md#metrics
+        __dashboardUid__: agent-platform-overview
+        dashboardQueryParams: "orgId=1"
+      expr: |
+        max by (cluster_id, cluster_type, installation, namespace, pipeline, provider) (
+          max_over_time(beekeeper_invariant_tasks_not_offered_in_time{cluster_type="management_cluster"}[10m])
+        ) > 0
+      labels:
+        all_pipelines: "true"
+        area: platform
+        cancel_if_outside_working_hours: "true"
+        severity: page
+        team: bumblebee
+        topic: agent-platform
+    - alert: BeekeeperSessionHeartbeatLost
+      annotations:
+        description: '{{`Beekeeper on {{ $labels.installation }} found a started or running task whose session heartbeat expired. Check the runner connection and the coordinator lease-expiry timer.`}}'
+        runbook_url: https://github.com/giantswarm/beekeeper/blob/main/docs/operations.md#metrics
+        __dashboardUid__: agent-platform-overview
+        dashboardQueryParams: "orgId=1"
+      expr: |
+        max by (cluster_id, cluster_type, installation, namespace, pipeline, provider) (
+          max_over_time(beekeeper_invariant_sessions_without_fresh_heartbeat{cluster_type="management_cluster"}[10m])
+        ) > 0
+      labels:
+        all_pipelines: "true"
+        area: platform
+        cancel_if_outside_working_hours: "true"
+        severity: page
+        team: bumblebee
+        topic: agent-platform
+    - alert: BeekeeperRefusalsHigh
+      annotations:
+        description: '{{`Beekeeper on {{ $labels.installation }} is refusing more than one request per minute for reason {{ $labels.reason }}. Check the audit logs for affected callers.`}}'
+        runbook_url: https://github.com/giantswarm/beekeeper/blob/main/docs/operations.md#logs
+        __dashboardUid__: agent-platform-overview
+        dashboardQueryParams: "orgId=1"
+      expr: |
+        sum by (cluster_id, cluster_type, installation, namespace, pipeline, provider, reason) (
+          rate(beekeeper_refusals_total{cluster_type="management_cluster"}[10m])
+        ) > 1 / 60
+      for: 5m
+      labels:
+        all_pipelines: "true"
+        area: platform
+        cancel_if_outside_working_hours: "true"
+        severity: page
+        team: bumblebee
+        topic: agent-platform
+    - alert: BeekeeperOffersFailing
+      annotations:
+        description: '{{`Runners in organization {{ $labels.organization }} on {{ $labels.installation }} are declining or leaving unanswered more than one Beekeeper offer per five minutes. Inspect runner availability and offer answers.`}}'
+        runbook_url: https://github.com/giantswarm/beekeeper/blob/main/docs/operations.md#metrics
+        __dashboardUid__: agent-platform-overview
+        dashboardQueryParams: "orgId=1"
+      expr: |
+        sum by (cluster_id, cluster_type, installation, namespace, pipeline, provider, organization) (
+          rate(beekeeper_offers_total{cluster_type="management_cluster", outcome=~"declined|unanswered"}[15m])
+        ) > 1 / 300
+      for: 5m
+      labels:
+        all_pipelines: "true"
+        area: platform
+        cancel_if_outside_working_hours: "true"
+        severity: page
+        team: bumblebee
+        topic: agent-platform
+    - alert: BeekeeperPlacementSlow
+      annotations:
+        description: '{{`Over 10% of Beekeeper placements on {{ $labels.installation }} took longer than 102.4 seconds in the last half hour. Check queue holds, slot availability and recent offers.`}}'
+        runbook_url: https://github.com/giantswarm/beekeeper/blob/main/docs/operations.md#metrics
+        __dashboardUid__: agent-platform-overview
+        dashboardQueryParams: "orgId=1"
+      expr: |
+        sum by (cluster_id, cluster_type, installation, namespace, pipeline, provider) (
+          increase(beekeeper_time_to_place_seconds_bucket{cluster_type="management_cluster", le="102.4"}[30m])
+        )
+        /
+        sum by (cluster_id, cluster_type, installation, namespace, pipeline, provider) (
+          increase(beekeeper_time_to_place_seconds_count{cluster_type="management_cluster"}[30m])
+        ) < 0.9
+        and
+        sum by (cluster_id, cluster_type, installation, namespace, pipeline, provider) (
+          increase(beekeeper_time_to_place_seconds_count{cluster_type="management_cluster"}[30m])
+        ) >= 10
+      for: 5m
+      labels:
+        all_pipelines: "true"
+        area: platform
+        cancel_if_outside_working_hours: "true"
+        severity: page
+        team: bumblebee
+        topic: agent-platform

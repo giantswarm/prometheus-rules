@@ -28,10 +28,13 @@ spec:
     # The counter has one series per API server replica, born with that
     # replica's first audit of the policy, and increase() cannot see that
     # first audit: a single bypassing object would never fire. The second
-    # clause catches a series that did not exist an hour ago, matched on the
-    # replica and the policy's labels so that another scrape label changing
-    # value does not make an old series look new. One audit is enough: Slack
-    # only, in working hours, because nothing is down.
+    # clause catches a series with no sample in the hour before the window,
+    # and reads it over the window, so that it still fires for the hour when
+    # the replica goes away after the audit. Matched on the replica and the
+    # policy's labels, so that another scrape label changing value does not
+    # make an old series look new; a scrape gap of more than an hour still
+    # does. One audit is enough: Slack only, in working hours, because
+    # nothing is down.
     - alert: AgentPlatformRemoteMCPServerBypassesMuster
       annotations:
         description: '{{`The admission policy agent-platform-tenant-remotemcpserver-target audited at least one organization RemoteMCPServer on {{ $labels.installation }} in the last hour: its URL is not muster, or a headersFrom entry reads a Secret or a ConfigMap, so it bypasses muster. Find the object in the API server audit log by the annotation validation.policy.admission.k8s.io/validation_failure, then point the RemoteMCPServer at muster and add the backend as a muster connector through connector-manager.`}}'
@@ -44,9 +47,9 @@ spec:
         ) > 0
         or
         sum by (cluster_id, cluster_type, installation, pipeline, provider) (
-          apiserver_validating_admission_policy_check_total{cluster_type="management_cluster", policy="agent-platform-tenant-remotemcpserver-target", enforcement_action="audit"}
+          max_over_time(apiserver_validating_admission_policy_check_total{cluster_type="management_cluster", policy="agent-platform-tenant-remotemcpserver-target", enforcement_action="audit"}[1h])
           unless on (cluster_id, instance, policy_binding, error_type)
-          apiserver_validating_admission_policy_check_total{cluster_type="management_cluster", policy="agent-platform-tenant-remotemcpserver-target", enforcement_action="audit"} offset 1h
+          count_over_time(apiserver_validating_admission_policy_check_total{cluster_type="management_cluster", policy="agent-platform-tenant-remotemcpserver-target", enforcement_action="audit"}[1h] offset 1h)
         ) > 0
       labels:
         area: platform

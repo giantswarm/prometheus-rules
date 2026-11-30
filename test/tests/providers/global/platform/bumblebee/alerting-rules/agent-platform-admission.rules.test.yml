@@ -8,7 +8,7 @@ tests:
   # audit is inside the one-hour window and resolves after it.
   - interval: 1m
     input_series:
-      - series: 'apiserver_validating_admission_policy_check_total{policy="agent-platform-tenant-remotemcpserver-target", policy_binding="agent-platform-tenant-remotemcpserver-target", error_type="no_error", enforcement_action="audit", cluster_id="testinst", cluster_type="management_cluster", installation="testinst", pipeline="testing", provider="$provider", instance="10.0.0.1:443"}'
+      - series: 'apiserver_validating_admission_policy_check_total{policy="agent-platform-tenant-remotemcpserver-target", policy_binding="agent-platform-tenant-remotemcpserver-target", error_type="invalid_error", enforcement_action="audit", cluster_id="testinst", cluster_type="management_cluster", installation="testinst", pipeline="testing", provider="$provider", instance="10.0.0.1:443"}'
         values: "2x99 3x100"
     alert_rule_test:
       - alertname: AgentPlatformRemoteMCPServerBypassesMuster
@@ -41,7 +41,7 @@ tests:
   # increase() sees nothing. The alert still fires for an hour after it.
   - interval: 1m
     input_series:
-      - series: 'apiserver_validating_admission_policy_check_total{policy="agent-platform-tenant-remotemcpserver-target", policy_binding="agent-platform-tenant-remotemcpserver-target", error_type="no_error", enforcement_action="audit", cluster_id="testinst", cluster_type="management_cluster", installation="testinst", pipeline="testing", provider="$provider", instance="10.0.0.1:443"}'
+      - series: 'apiserver_validating_admission_policy_check_total{policy="agent-platform-tenant-remotemcpserver-target", policy_binding="agent-platform-tenant-remotemcpserver-target", error_type="invalid_error", enforcement_action="audit", cluster_id="testinst", cluster_type="management_cluster", installation="testinst", pipeline="testing", provider="$provider", instance="10.0.0.1:443"}'
         values: "_x30 1x170"
     alert_rule_test:
       - alertname: AgentPlatformRemoteMCPServerBypassesMuster
@@ -67,14 +67,51 @@ tests:
       - alertname: AgentPlatformRemoteMCPServerBypassesMuster
         eval_time: 100m
         exp_alerts: []
-  # No audit: the policy admits muster targets (allow), and once the binding
-  # moves to Deny it refuses the rest (deny). Neither is a bypass that got
-  # through, so both stay silent, as new series and as increasing ones.
+  # The replica goes away five minutes after its first audit: the series
+  # ends with a stale marker. The audit is still inside the hour, so the
+  # alert keeps firing.
   - interval: 1m
     input_series:
-      - series: 'apiserver_validating_admission_policy_check_total{policy="agent-platform-tenant-remotemcpserver-target", policy_binding="agent-platform-tenant-remotemcpserver-target", error_type="no_error", enforcement_action="allow", cluster_id="testinst", cluster_type="management_cluster", installation="testinst", pipeline="testing", provider="$provider", instance="10.0.0.1:443"}'
-        values: "_x30 1+1x170"
-      - series: 'apiserver_validating_admission_policy_check_total{policy="agent-platform-tenant-remotemcpserver-target", policy_binding="agent-platform-tenant-remotemcpserver-target", error_type="no_error", enforcement_action="deny", cluster_id="testinst", cluster_type="management_cluster", installation="testinst", pipeline="testing", provider="$provider", instance="10.0.0.1:443"}'
+      - series: 'apiserver_validating_admission_policy_check_total{policy="agent-platform-tenant-remotemcpserver-target", policy_binding="agent-platform-tenant-remotemcpserver-target", error_type="invalid_error", enforcement_action="audit", cluster_id="testinst", cluster_type="management_cluster", installation="testinst", pipeline="testing", provider="$provider", instance="10.0.0.1:443"}'
+        values: "_x30 1x5 stale"
+    alert_rule_test:
+      - alertname: AgentPlatformRemoteMCPServerBypassesMuster
+        eval_time: 45m
+        exp_alerts:
+          - exp_labels:
+              alertname: AgentPlatformRemoteMCPServerBypassesMuster
+              area: platform
+              cancel_if_outside_working_hours: "true"
+              cluster_id: testinst
+              cluster_type: management_cluster
+              installation: testinst
+              pipeline: testing
+              provider: $provider
+              severity: notify
+              team: bumblebee
+              topic: agent-platform
+            exp_annotations:
+              description: "The admission policy agent-platform-tenant-remotemcpserver-target audited at least one organization RemoteMCPServer on testinst in the last hour: its URL is not muster, or a headersFrom entry reads a Secret or a ConfigMap, so it bypasses muster. Find the object in the API server audit log by the annotation validation.policy.admission.k8s.io/validation_failure, then point the RemoteMCPServer at muster and add the backend as a muster connector through connector-manager."
+              runbook_url: "https://intranet.giantswarm.io/docs/support-and-ops/runbooks/agent-platform-remotemcpserver-bypasses-muster/?INSTALLATION=testinst&CLUSTER=testinst"
+              __dashboardUid__: "agent-platform-overview"
+              dashboardQueryParams: "orgId=1"
+  # An old audit series, unchanged, misses ten minutes of scrapes. An hour
+  # later the series is still known from the hour before the window, so no
+  # new audit is reported.
+  - interval: 1m
+    input_series:
+      - series: 'apiserver_validating_admission_policy_check_total{policy="agent-platform-tenant-remotemcpserver-target", policy_binding="agent-platform-tenant-remotemcpserver-target", error_type="invalid_error", enforcement_action="audit", cluster_id="testinst", cluster_type="management_cluster", installation="testinst", pipeline="testing", provider="$provider", instance="10.0.0.1:443"}'
+        values: "1x99 _x10 1x100"
+    alert_rule_test:
+      - alertname: AgentPlatformRemoteMCPServerBypassesMuster
+        eval_time: 168m
+        exp_alerts: []
+  # No audit: once the binding moves to Deny, the policy refuses the object
+  # and counts "deny". A refused object is not a bypass that got through, so
+  # the alert stays silent, for a new series and for an increasing one.
+  - interval: 1m
+    input_series:
+      - series: 'apiserver_validating_admission_policy_check_total{policy="agent-platform-tenant-remotemcpserver-target", policy_binding="agent-platform-tenant-remotemcpserver-target", error_type="invalid_error", enforcement_action="deny", cluster_id="testinst", cluster_type="management_cluster", installation="testinst", pipeline="testing", provider="$provider", instance="10.0.0.1:443"}'
         values: "_x30 1+1x170"
     alert_rule_test:
       - alertname: AgentPlatformRemoteMCPServerBypassesMuster

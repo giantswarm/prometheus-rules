@@ -1,0 +1,235 @@
+---
+rule_files:
+  - beekeeper.rules.yml
+
+evaluation_interval: 1m
+tests:
+  # Discovered targets may fail scraping or return an empty registry. Beekeeper pages; other containers and Beekeeper's
+  # API endpoint do not.
+  - interval: 1m
+    input_series:
+      - series: 'up{cluster_id="cluster-a", cluster_type="management_cluster", installation="install-a", namespace="workflows", pipeline="testing", provider="$provider", job="workflows/beekeeper", container="beekeeper", endpoint="metrics"}'
+        values: "1x23"
+      - series: 'beekeeper_time_to_place_seconds_count{cluster_id="cluster-a", cluster_type="management_cluster", installation="install-a", namespace="workflows", pipeline="testing", provider="$provider", job="workflows/beekeeper", container="beekeeper", endpoint="metrics"}'
+        values: "_x13 0x10"
+      - series: 'up{cluster_id="cluster-a", cluster_type="management_cluster", installation="install-a", namespace="workflows", pipeline="testing", provider="$provider", job="workflows/other", container="other", endpoint="metrics"}'
+        values: "0x23"
+      - series: 'up{cluster_id="cluster-a", cluster_type="management_cluster", installation="install-a", namespace="workflows", pipeline="testing", provider="$provider", job="api-only", container="beekeeper", endpoint="api"}'
+        values: "0x23"
+      - series: 'up{cluster_id="cluster-b", cluster_type="management_cluster", installation="install-b", namespace="workflows", pipeline="testing", provider="$provider", job="workflows/beekeeper", container="beekeeper", endpoint="metrics"}'
+        values: "1x23"
+      - series: 'beekeeper_time_to_place_seconds_count{cluster_id="cluster-b", cluster_type="management_cluster", installation="install-b", namespace="workflows", pipeline="testing", provider="$provider", job="workflows/beekeeper", container="beekeeper", endpoint="metrics"}'
+        values: "0x23"
+      - series: 'beekeeper_invariant_tasks_not_offered_in_time{cluster_id="cluster-b", cluster_type="management_cluster", installation="install-b", namespace="workflows", pipeline="testing", provider="$provider", job="workflows/beekeeper", container="beekeeper", endpoint="metrics"}'
+        values: "0x23"
+    alert_rule_test:
+      - alertname: BeekeeperMetricsMissing
+        eval_time: 9m
+        exp_alerts: []
+      - alertname: BeekeeperMetricsMissing
+        eval_time: 11m
+        exp_alerts:
+          - exp_labels:
+              <<: &page
+                all_pipelines: "true"
+                area: platform
+                cancel_if_outside_working_hours: "true"
+                cluster_id: cluster-a
+                cluster_type: management_cluster
+                installation: install-a
+                namespace: workflows
+                pipeline: testing
+                provider: $provider
+                severity: page
+                team: bumblebee
+                topic: agent-platform
+              job: workflows/beekeeper
+            exp_annotations:
+              description: "Beekeeper metrics targets in workflows on install-a have reported no placement histogram for ten minutes. Check scrape job workflows/beekeeper and the metrics listener."
+              runbook_url: "https://intranet.giantswarm.io/docs/support-and-ops/runbooks/job-scraping-failure/?INSTALLATION=install-a&CLUSTER=cluster-a"
+              __dashboardUid__: agent-platform-overview
+              dashboardQueryParams: "orgId=1"
+      - alertname: BeekeeperCoordinatorNotReady
+        eval_time: 11m
+        exp_alerts: []
+      - alertname: BeekeeperMetricsMissing
+        eval_time: 17m
+        exp_alerts: []
+
+  # A standby exports the unlabelled histogram from startup. Only the ready coordinator supplies invariant gauges, even on an idle installation.
+  - interval: 1m
+    input_series:
+      - series: 'up{cluster_id="cluster-a", cluster_type="management_cluster", installation="install-a", namespace="workflows", pipeline="testing", provider="$provider", job="workflows/beekeeper", container="beekeeper", endpoint="metrics", pod="a"}'
+        values: "1x35"
+      - series: 'up{cluster_id="cluster-a", cluster_type="management_cluster", installation="install-a", namespace="workflows", pipeline="testing", provider="$provider", job="workflows/beekeeper", container="beekeeper", endpoint="metrics", pod="b"}'
+        values: "1x35"
+      - series: 'beekeeper_time_to_place_seconds_count{cluster_id="cluster-a", cluster_type="management_cluster", installation="install-a", namespace="workflows", pipeline="testing", provider="$provider", job="workflows/beekeeper", container="beekeeper", endpoint="metrics", pod="a"}'
+        values: "0x35"
+      - series: 'beekeeper_time_to_place_seconds_count{cluster_id="cluster-a", cluster_type="management_cluster", installation="install-a", namespace="workflows", pipeline="testing", provider="$provider", job="workflows/beekeeper", container="beekeeper", endpoint="metrics", pod="b"}'
+        values: "0x35"
+      - series: 'beekeeper_invariant_tasks_not_offered_in_time{cluster_id="cluster-a", cluster_type="management_cluster", installation="install-a", namespace="workflows", pipeline="testing", provider="$provider", job="workflows/beekeeper", container="beekeeper", endpoint="metrics", pod="a"}'
+        values: "0x8 stale"
+      - series: 'beekeeper_invariant_tasks_not_offered_in_time{cluster_id="cluster-a", cluster_type="management_cluster", installation="install-a", namespace="workflows", pipeline="testing", provider="$provider", job="workflows/beekeeper", container="beekeeper", endpoint="metrics", pod="b"}'
+        values: "_x10 0x3 stale _x8 0x10"
+    alert_rule_test:
+      - alertname: BeekeeperCoordinatorNotReady
+        eval_time: 4m
+        exp_alerts: []
+      - alertname: BeekeeperCoordinatorNotReady
+        eval_time: 10m
+        exp_alerts: []
+      - alertname: BeekeeperCoordinatorNotReady
+        eval_time: 16m
+        exp_alerts: []
+      - alertname: BeekeeperCoordinatorNotReady
+        eval_time: 21m
+        exp_alerts:
+          - exp_labels:
+              <<: *page
+              job: workflows/beekeeper
+            exp_annotations:
+              description: "Beekeeper in workflows on install-a is exporting process metrics, but no replica has reported a ready coordinator for five minutes. Check the Lease, /readyz and the initial state load."
+              runbook_url: "https://github.com/giantswarm/beekeeper/blob/main/docs/operations.md#leader-election"
+              __dashboardUid__: agent-platform-overview
+              dashboardQueryParams: "orgId=1"
+      - alertname: BeekeeperCoordinatorNotReady
+        eval_time: 26m
+        exp_alerts: []
+      - alertname: BeekeeperMetricsMissing
+        eval_time: 21m
+        exp_alerts: []
+
+  # Without a component scrape target, even an unrelated failed target creates no missing-metrics or readiness alert.
+  - interval: 1m
+    input_series:
+      - series: 'up{cluster_id="cluster-a", cluster_type="management_cluster", installation="install-a", namespace="workflows", pipeline="testing", provider="$provider", job="workflows/other", container="other", endpoint="metrics"}'
+        values: "0x25"
+    alert_rule_test:
+      - alertname: BeekeeperMetricsMissing
+        eval_time: 20m
+        exp_alerts: []
+      - alertname: BeekeeperCoordinatorNotReady
+        eval_time: 20m
+        exp_alerts: []
+
+  # A single positive invariant scrape reaches the notification window. Zero is the healthy leader value.
+  - interval: 1m
+    input_series:
+      - series: 'beekeeper_invariant_tasks_not_offered_in_time{cluster_id="cluster-a", cluster_type="management_cluster", installation="install-a", namespace="workflows", pipeline="testing", provider="$provider"}'
+        values: "0x2 1 0x20"
+      - series: 'beekeeper_invariant_sessions_without_fresh_heartbeat{cluster_id="cluster-a", cluster_type="management_cluster", installation="install-a", namespace="workflows", pipeline="testing", provider="$provider"}'
+        values: "0x2 2 0x20"
+    alert_rule_test:
+      - alertname: BeekeeperTaskNotOfferedInTime
+        eval_time: 2m
+        exp_alerts: []
+      - alertname: BeekeeperSessionHeartbeatLost
+        eval_time: 2m
+        exp_alerts: []
+      - alertname: BeekeeperTaskNotOfferedInTime
+        eval_time: 8m
+        exp_alerts:
+          - exp_labels: *page
+            exp_annotations:
+              description: "Beekeeper on install-a found eligible work that went unoffered past the offer-answer lease. Check queued tasks, matching runners and coordinator writes."
+              runbook_url: "https://github.com/giantswarm/beekeeper/blob/main/docs/operations.md#metrics"
+              __dashboardUid__: agent-platform-overview
+              dashboardQueryParams: "orgId=1"
+      - alertname: BeekeeperSessionHeartbeatLost
+        eval_time: 8m
+        exp_alerts:
+          - exp_labels: *page
+            exp_annotations:
+              description: "Beekeeper on install-a found a started or running task whose session heartbeat expired. Check the runner connection and the coordinator lease-expiry timer."
+              runbook_url: "https://github.com/giantswarm/beekeeper/blob/main/docs/operations.md#metrics"
+              __dashboardUid__: agent-platform-overview
+              dashboardQueryParams: "orgId=1"
+      - alertname: BeekeeperTaskNotOfferedInTime
+        eval_time: 16m
+        exp_alerts: []
+      - alertname: BeekeeperSessionHeartbeatLost
+        eval_time: 16m
+        exp_alerts: []
+
+  # Refusals need a sustained rate. Only declined and unanswered offers contribute to the failure rate.
+  - interval: 1m
+    input_series:
+      - series: 'beekeeper_refusals_total{cluster_id="cluster-a", cluster_type="management_cluster", installation="install-a", namespace="workflows", pipeline="testing", provider="$provider", exported_endpoint="/mcp", reason="not_found"}'
+        values: "0+2x20 40x25"
+      - series: 'beekeeper_refusals_total{cluster_id="cluster-a", cluster_type="management_cluster", installation="install-a", namespace="workflows", pipeline="testing", provider="$provider", exported_endpoint="/mcp", reason="forbidden"}'
+        values: "0 1x44"
+      - series: 'beekeeper_offers_total{cluster_id="cluster-a", cluster_type="management_cluster", installation="install-a", namespace="workflows", pipeline="testing", provider="$provider", organization="work", outcome="declined"}'
+        values: "0+1x20 20x25"
+      - series: 'beekeeper_offers_total{cluster_id="cluster-a", cluster_type="management_cluster", installation="install-a", namespace="workflows", pipeline="testing", provider="$provider", organization="work", outcome="unanswered"}'
+        values: "0+1x20 20x25"
+      - series: 'beekeeper_offers_total{cluster_id="cluster-a", cluster_type="management_cluster", installation="install-a", namespace="workflows", pipeline="testing", provider="$provider", organization="healthy", outcome="accepted"}'
+        values: "0+5x45"
+      - series: 'beekeeper_offers_total{cluster_id="cluster-a", cluster_type="management_cluster", installation="install-a", namespace="workflows", pipeline="testing", provider="$provider", organization="healthy", outcome="withdrawn"}'
+        values: "0+5x45"
+    alert_rule_test:
+      - alertname: BeekeeperRefusalsHigh
+        eval_time: 4m
+        exp_alerts: []
+      - alertname: BeekeeperOffersFailing
+        eval_time: 4m
+        exp_alerts: []
+      - alertname: BeekeeperRefusalsHigh
+        eval_time: 18m
+        exp_alerts:
+          - exp_labels:
+              <<: *page
+              reason: not_found
+            exp_annotations:
+              description: "Beekeeper on install-a is refusing more than one request per minute for reason not_found. Check the audit logs for affected callers."
+              runbook_url: "https://github.com/giantswarm/beekeeper/blob/main/docs/operations.md#logs"
+              __dashboardUid__: agent-platform-overview
+              dashboardQueryParams: "orgId=1"
+      - alertname: BeekeeperOffersFailing
+        eval_time: 18m
+        exp_alerts:
+          - exp_labels:
+              <<: *page
+              organization: work
+            exp_annotations:
+              description: "Runners in organization work on install-a are declining or leaving unanswered more than one Beekeeper offer per five minutes. Inspect runner availability and offer answers."
+              runbook_url: "https://github.com/giantswarm/beekeeper/blob/main/docs/operations.md#metrics"
+              __dashboardUid__: agent-platform-overview
+              dashboardQueryParams: "orgId=1"
+      - alertname: BeekeeperRefusalsHigh
+        eval_time: 42m
+        exp_alerts: []
+      - alertname: BeekeeperOffersFailing
+        eval_time: 42m
+        exp_alerts: []
+
+  # At least ten completed placements are needed. Fast placements and an idle histogram stay quiet.
+  - interval: 1m
+    input_series:
+      - series: 'beekeeper_time_to_place_seconds_count{cluster_id="cluster-a", cluster_type="management_cluster", installation="install-a", namespace="workflows", pipeline="testing", provider="$provider"}'
+        values: "0+2x20 40+20x30"
+      - series: 'beekeeper_time_to_place_seconds_bucket{cluster_id="cluster-a", cluster_type="management_cluster", installation="install-a", namespace="workflows", pipeline="testing", provider="$provider", le="102.4"}'
+        values: "0+1x20 20+20x30"
+      - series: 'beekeeper_time_to_place_seconds_count{cluster_id="cluster-a", cluster_type="management_cluster", installation="install-a", namespace="quiet", pipeline="testing", provider="$provider"}'
+        values: "0 1x49"
+      - series: 'beekeeper_time_to_place_seconds_bucket{cluster_id="cluster-a", cluster_type="management_cluster", installation="install-a", namespace="quiet", pipeline="testing", provider="$provider", le="102.4"}'
+        values: "0x50"
+      - series: 'beekeeper_time_to_place_seconds_count{cluster_id="cluster-a", cluster_type="management_cluster", installation="install-a", namespace="idle", pipeline="testing", provider="$provider"}'
+        values: "0x50"
+      - series: 'beekeeper_time_to_place_seconds_bucket{cluster_id="cluster-a", cluster_type="management_cluster", installation="install-a", namespace="idle", pipeline="testing", provider="$provider", le="102.4"}'
+        values: "0x50"
+    alert_rule_test:
+      - alertname: BeekeeperPlacementSlow
+        eval_time: 3m
+        exp_alerts: []
+      - alertname: BeekeeperPlacementSlow
+        eval_time: 18m
+        exp_alerts:
+          - exp_labels: *page
+            exp_annotations:
+              description: "Over 10% of Beekeeper placements on install-a took longer than 102.4 seconds in the last half hour. Check queue holds, slot availability and recent offers."
+              runbook_url: "https://github.com/giantswarm/beekeeper/blob/main/docs/operations.md#metrics"
+              __dashboardUid__: agent-platform-overview
+              dashboardQueryParams: "orgId=1"
+      - alertname: BeekeeperPlacementSlow
+        eval_time: 49m
+        exp_alerts: []

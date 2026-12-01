@@ -1,0 +1,153 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  labels:
+    {{- include "labels.common" . | nindent 4 }}
+  name: beekeeper.rules
+  namespace: {{ .Values.namespace }}
+spec:
+  groups:
+  - name: beekeeper
+    rules:
+    - alert: BeekeeperMetricsMissing
+      annotations:
+        description: '{{`Beekeeper metrics targets in {{ $labels.namespace }} on {{ $labels.installation }} have reported no placement histogram for ten minutes. Check scrape job {{ $labels.job }} and the metrics listener.`}}'
+        runbook_url: '{{`https://intranet.giantswarm.io/docs/support-and-ops/runbooks/job-scraping-failure/?INSTALLATION={{ $labels.installation }}&CLUSTER={{ $labels.cluster_id }}`}}'
+        __dashboardUid__: agent-platform-overview
+        dashboardQueryParams: "orgId=1"
+      expr: |
+        group by (cluster_id, cluster_type, installation, namespace, pipeline, provider, job) (
+          up{cluster_type="management_cluster", container="beekeeper", endpoint="metrics"}
+        )
+        unless
+        group by (cluster_id, cluster_type, installation, namespace, pipeline, provider, job) (
+          beekeeper_time_to_place_seconds_count{cluster_type="management_cluster", container="beekeeper", endpoint="metrics"}
+        )
+      for: 10m
+      labels:
+        all_pipelines: "true"
+        area: platform
+        cancel_if_outside_working_hours: "true"
+        severity: page
+        team: bumblebee
+        topic: agent-platform
+    # Only a fenced, initialized coordinator emits the placement invariant, even
+    # with an empty queue. A standby still emits the placement histogram.
+    - alert: BeekeeperCoordinatorNotReady
+      annotations:
+        description: '{{`Beekeeper in {{ $labels.namespace }} on {{ $labels.installation }} is exporting process metrics, but no replica has reported a ready coordinator for five minutes. Check the Lease, /readyz and the initial state load.`}}'
+        runbook_url: https://github.com/giantswarm/beekeeper/blob/main/docs/operations.md#leader-election
+        __dashboardUid__: agent-platform-overview
+        dashboardQueryParams: "orgId=1"
+      expr: |
+        group by (cluster_id, cluster_type, installation, namespace, pipeline, provider, job) (
+          beekeeper_time_to_place_seconds_count{cluster_type="management_cluster", container="beekeeper", endpoint="metrics"}
+        )
+        unless
+        group by (cluster_id, cluster_type, installation, namespace, pipeline, provider, job) (
+          beekeeper_invariant_tasks_not_offered_in_time{cluster_type="management_cluster", container="beekeeper", endpoint="metrics"}
+        )
+      for: 5m
+      labels:
+        all_pipelines: "true"
+        area: platform
+        cancel_if_outside_working_hours: "true"
+        severity: page
+        team: bumblebee
+        topic: agent-platform
+    - alert: BeekeeperTaskNotOfferedInTime
+      annotations:
+        description: '{{`Beekeeper on {{ $labels.installation }} found eligible work that went unoffered past the offer-answer lease. Check queued tasks, matching runners and coordinator writes.`}}'
+        runbook_url: https://github.com/giantswarm/beekeeper/blob/main/docs/operations.md#metrics
+        __dashboardUid__: agent-platform-overview
+        dashboardQueryParams: "orgId=1"
+      expr: |
+        max by (cluster_id, cluster_type, installation, namespace, pipeline, provider) (
+          max_over_time(beekeeper_invariant_tasks_not_offered_in_time{cluster_type="management_cluster"}[10m])
+        ) > 0
+      labels:
+        all_pipelines: "true"
+        area: platform
+        cancel_if_outside_working_hours: "true"
+        severity: page
+        team: bumblebee
+        topic: agent-platform
+    - alert: BeekeeperSessionHeartbeatLost
+      annotations:
+        description: '{{`Beekeeper on {{ $labels.installation }} found a started or running task whose session heartbeat expired. Check the runner connection and the coordinator lease-expiry timer.`}}'
+        runbook_url: https://github.com/giantswarm/beekeeper/blob/main/docs/operations.md#metrics
+        __dashboardUid__: agent-platform-overview
+        dashboardQueryParams: "orgId=1"
+      expr: |
+        max by (cluster_id, cluster_type, installation, namespace, pipeline, provider) (
+          max_over_time(beekeeper_invariant_sessions_without_fresh_heartbeat{cluster_type="management_cluster"}[10m])
+        ) > 0
+      labels:
+        all_pipelines: "true"
+        area: platform
+        cancel_if_outside_working_hours: "true"
+        severity: page
+        team: bumblebee
+        topic: agent-platform
+    - alert: BeekeeperRefusalsHigh
+      annotations:
+        description: '{{`Beekeeper on {{ $labels.installation }} is refusing more than one request per minute for reason {{ $labels.reason }}. Check the audit logs for affected callers.`}}'
+        runbook_url: https://github.com/giantswarm/beekeeper/blob/main/docs/operations.md#logs
+        __dashboardUid__: agent-platform-overview
+        dashboardQueryParams: "orgId=1"
+      expr: |
+        sum by (cluster_id, cluster_type, installation, namespace, pipeline, provider, reason) (
+          rate(beekeeper_refusals_total{cluster_type="management_cluster"}[10m])
+        ) > 1 / 60
+      for: 5m
+      labels:
+        all_pipelines: "true"
+        area: platform
+        cancel_if_outside_working_hours: "true"
+        severity: page
+        team: bumblebee
+        topic: agent-platform
+    - alert: BeekeeperOffersFailing
+      annotations:
+        description: '{{`Runners in organization {{ $labels.organization }} on {{ $labels.installation }} are declining or leaving unanswered more than one Beekeeper offer per five minutes. Inspect runner availability and offer answers.`}}'
+        runbook_url: https://github.com/giantswarm/beekeeper/blob/main/docs/operations.md#metrics
+        __dashboardUid__: agent-platform-overview
+        dashboardQueryParams: "orgId=1"
+      expr: |
+        sum by (cluster_id, cluster_type, installation, namespace, pipeline, provider, organization) (
+          rate(beekeeper_offers_total{cluster_type="management_cluster", outcome=~"declined|unanswered"}[15m])
+        ) > 1 / 300
+      for: 5m
+      labels:
+        all_pipelines: "true"
+        area: platform
+        cancel_if_outside_working_hours: "true"
+        severity: page
+        team: bumblebee
+        topic: agent-platform
+    - alert: BeekeeperPlacementSlow
+      annotations:
+        description: '{{`Over 10% of Beekeeper placements on {{ $labels.installation }} took longer than 102.4 seconds in the last half hour. Check queue holds, slot availability and recent offers.`}}'
+        runbook_url: https://github.com/giantswarm/beekeeper/blob/main/docs/operations.md#metrics
+        __dashboardUid__: agent-platform-overview
+        dashboardQueryParams: "orgId=1"
+      expr: |
+        sum by (cluster_id, cluster_type, installation, namespace, pipeline, provider) (
+          increase(beekeeper_time_to_place_seconds_bucket{cluster_type="management_cluster", le="102.4"}[30m])
+        )
+        /
+        sum by (cluster_id, cluster_type, installation, namespace, pipeline, provider) (
+          increase(beekeeper_time_to_place_seconds_count{cluster_type="management_cluster"}[30m])
+        ) < 0.9
+        and
+        sum by (cluster_id, cluster_type, installation, namespace, pipeline, provider) (
+          increase(beekeeper_time_to_place_seconds_count{cluster_type="management_cluster"}[30m])
+        ) >= 10
+      for: 5m
+      labels:
+        all_pipelines: "true"
+        area: platform
+        cancel_if_outside_working_hours: "true"
+        severity: page
+        team: bumblebee
+        topic: agent-platform

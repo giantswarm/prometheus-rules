@@ -29,7 +29,8 @@ spec:
       # Covers a volume that fills during a job and is emptied afterwards (a Mimir compactor merge job that keeps failing on a full volume).
       # Such a volume is never below 10 percent for a full hour, so ObservabilityStorageSpaceTooLow stays silent.
       # The share of the last 3 hours below 10 percent has to exceed 10 percent (about 19 minutes), which a single short dip does not reach.
-      # The `and` guard drops the alert as soon as the series is gone (PVC recreated, pod moved to another node), otherwise the subquery keeps it firing for 3 hours.
+      # The `and` guard drops the alert as soon as the series is gone for good or its labels change (PVC deleted, pod moved to another node), otherwise the subquery keeps it firing for 3 hours.
+      # A PVC that is recreated on the same node keeps its labels, so the alert can resolve for a moment and fire again.
       # The alert resolves about 2h40m after the last low sample.
       expr: avg_over_time(((kubelet_volume_stats_available_bytes{cluster_type="management_cluster", persistentvolumeclaim=~".*(alertmanager|grafana-postgresql|loki|mimir|prometheus|pyroscope|tempo).*"}/kubelet_volume_stats_capacity_bytes{cluster_type="management_cluster", persistentvolumeclaim=~".*(alertmanager|grafana-postgresql|loki|mimir|prometheus|pyroscope|tempo).*"}) < bool 0.10)[3h:1m]) > 0.10 and kubelet_volume_stats_capacity_bytes{cluster_type="management_cluster", persistentvolumeclaim=~".*(alertmanager|grafana-postgresql|loki|mimir|prometheus|pyroscope|tempo).*"}
       for: 30m

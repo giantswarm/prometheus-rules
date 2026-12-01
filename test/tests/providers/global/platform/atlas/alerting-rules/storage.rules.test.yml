@@ -119,7 +119,7 @@ tests:
               topic: observability
             exp_annotations:
               description: "The free space on the Data Disk for instance: 10.0.0.10:10250 and PVC: data-loki-write-0 was below 10 percent for 100% of the last 3 hours."
-              runbook_url: "https://intranet.giantswarm.io/docs/support-and-ops/runbooks/low-disk-space/#persistent-volume?INSTALLATION=myinstall&CLUSTER=bar"
+              runbook_url: "https://intranet.giantswarm.io/docs/support-and-ops/runbooks/low-disk-space/#volume-that-repeatedly-fills-up?INSTALLATION=myinstall&CLUSTER=bar"
       # Minute 64 is the last evaluation where the series is still inside the 5 minute lookback.
       - alertname: ObservabilityStorageSpaceRepeatedlyLow
         eval_time: 64m
@@ -137,7 +137,7 @@ tests:
               topic: observability
             exp_annotations:
               description: "The free space on the Data Disk for instance: 10.0.0.10:10250 and PVC: data-loki-write-0 was below 10 percent for 100% of the last 3 hours."
-              runbook_url: "https://intranet.giantswarm.io/docs/support-and-ops/runbooks/low-disk-space/#persistent-volume?INSTALLATION=myinstall&CLUSTER=bar"
+              runbook_url: "https://intranet.giantswarm.io/docs/support-and-ops/runbooks/low-disk-space/#volume-that-repeatedly-fills-up?INSTALLATION=myinstall&CLUSTER=bar"
       # From minute 65 on the series is gone and the `and` guard removes the alert. Without the guard the subquery keeps it firing until about minute 243.
       - alertname: ObservabilityStorageSpaceRepeatedlyLow
         eval_time: 65m
@@ -165,7 +165,7 @@ tests:
               topic: observability
             exp_annotations:
               description: "The free space on the Data Disk for instance: 10.0.0.5:10250 and PVC: storage-mimir-compactor-0 was below 10 percent for 13.33% of the last 3 hours."
-              runbook_url: "https://intranet.giantswarm.io/docs/support-and-ops/runbooks/low-disk-space/#persistent-volume?INSTALLATION=myinstall&CLUSTER=bar"
+              runbook_url: "https://intranet.giantswarm.io/docs/support-and-ops/runbooks/low-disk-space/#volume-that-repeatedly-fills-up?INSTALLATION=myinstall&CLUSTER=bar"
       # Minute 360 is the start of the 7th dip: 30 of the last 180 minutes were below 10 percent.
       - alertname: ObservabilityStorageSpaceRepeatedlyLow
         eval_time: 360m
@@ -183,7 +183,7 @@ tests:
               topic: observability
             exp_annotations:
               description: "The free space on the Data Disk for instance: 10.0.0.5:10250 and PVC: storage-mimir-compactor-0 was below 10 percent for 16.67% of the last 3 hours."
-              runbook_url: "https://intranet.giantswarm.io/docs/support-and-ops/runbooks/low-disk-space/#persistent-volume?INSTALLATION=myinstall&CLUSTER=bar"
+              runbook_url: "https://intranet.giantswarm.io/docs/support-and-ops/runbooks/low-disk-space/#volume-that-repeatedly-fills-up?INSTALLATION=myinstall&CLUSTER=bar"
       # The last low sample is minute 454, the alert resolves about 2h40m later, at minute 541.
       - alertname: ObservabilityStorageSpaceRepeatedlyLow
         eval_time: 540m
@@ -201,6 +201,6 @@ tests:
               topic: observability
             exp_annotations:
               description: "The free space on the Data Disk for instance: 10.0.0.5:10250 and PVC: storage-mimir-compactor-0 was below 10 percent for 10.56% of the last 3 hours."
-              runbook_url: "https://intranet.giantswarm.io/docs/support-and-ops/runbooks/low-disk-space/#persistent-volume?INSTALLATION=myinstall&CLUSTER=bar"
+              runbook_url: "https://intranet.giantswarm.io/docs/support-and-ops/runbooks/low-disk-space/#volume-that-repeatedly-fills-up?INSTALLATION=myinstall&CLUSTER=bar"
       - alertname: ObservabilityStorageSpaceRepeatedlyLow
         eval_time: 541m

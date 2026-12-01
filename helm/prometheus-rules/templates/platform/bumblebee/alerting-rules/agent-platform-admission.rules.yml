@@ -1,0 +1,59 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  creationTimestamp: null
+  labels:
+    {{- include "labels.common" . | nindent 4 }}
+  name: agent-platform-admission.rules
+  namespace: {{ .Values.namespace  }}
+spec:
+  groups:
+  - name: agent-platform-admission
+    rules:
+    # Agent platform admission policies (team Bumblebee) that run in audit
+    # mode: the API server admits the object, warns the writer and records the
+    # policy's validation_failure annotation in its audit log. Nothing is
+    # refused, so a person has to see each case and fix it.
+    #
+    # agent-platform-tenant-remotemcpserver-target flags an organization
+    # RemoteMCPServer that bypasses muster: its URL is not muster's in-cluster
+    # MCP URL, or a headersFrom entry takes its value from a Secret or a
+    # ConfigMap. Such a backend is not a muster connector, so muster's sign-in
+    # and access rules do not apply to it. The API server counts every audit
+    # in apiserver_validating_admission_policy_check_total with
+    # enforcement_action="audit" (the Warn action counts separately, as
+    # "warn"). When the binding moves to Deny the object is refused, the
+    # series counts "deny" and this alert goes silent by design.
+    #
+    # The counter has one series per API server replica, born with that
+    # replica's first audit of the policy, and increase() cannot see that
+    # first audit: a single bypassing object would never fire. The second
+    # clause catches a series with no sample in the hour before the window,
+    # and reads it over the window, so that it still fires for the hour when
+    # the replica goes away after the audit. Matched on the replica and the
+    # policy's labels, so that another scrape label changing value does not
+    # make an old series look new; a scrape gap of more than an hour still
+    # does. One audit is enough: Slack only, in working hours, because
+    # nothing is down.
+    - alert: AgentPlatformRemoteMCPServerBypassesMuster
+      annotations:
+        description: '{{`The admission policy agent-platform-tenant-remotemcpserver-target audited at least one organization RemoteMCPServer on {{ $labels.installation }} in the last hour: its URL is not muster, or a headersFrom entry reads a Secret or a ConfigMap, so it bypasses muster. Find the object in the API server audit log by the annotation validation.policy.admission.k8s.io/validation_failure, then point the RemoteMCPServer at muster and add the backend as a muster connector through connector-manager.`}}'
+        runbook_url: '{{`https://intranet.giantswarm.io/docs/support-and-ops/runbooks/agent-platform-remotemcpserver-bypasses-muster/?INSTALLATION={{ $labels.installation }}&CLUSTER={{ $labels.cluster_id }}`}}'
+        __dashboardUid__: agent-platform-overview
+        dashboardQueryParams: "orgId=1"
+      expr: |
+        sum by (cluster_id, cluster_type, installation, pipeline, provider) (
+          increase(apiserver_validating_admission_policy_check_total{cluster_type="management_cluster", policy="agent-platform-tenant-remotemcpserver-target", enforcement_action="audit"}[1h])
+        ) > 0
+        or
+        sum by (cluster_id, cluster_type, installation, pipeline, provider) (
+          max_over_time(apiserver_validating_admission_policy_check_total{cluster_type="management_cluster", policy="agent-platform-tenant-remotemcpserver-target", enforcement_action="audit"}[1h])
+          unless on (cluster_id, instance, policy_binding, error_type)
+          count_over_time(apiserver_validating_admission_policy_check_total{cluster_type="management_cluster", policy="agent-platform-tenant-remotemcpserver-target", enforcement_action="audit"}[1h] offset 1h)
+        ) > 0
+      labels:
+        area: platform
+        cancel_if_outside_working_hours: "true"
+        severity: notify
+        team: bumblebee
+        topic: agent-platform

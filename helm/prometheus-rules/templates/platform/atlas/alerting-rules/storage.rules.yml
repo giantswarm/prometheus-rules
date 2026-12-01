@@ -29,9 +29,9 @@ spec:
       # Covers a volume that fills during a job and is emptied afterwards (a Mimir compactor merge job that keeps failing on a full volume).
       # Such a volume is never below 10 percent for a full hour, so ObservabilityStorageSpaceTooLow stays silent.
       # The share of the last 3 hours below 10 percent has to exceed 10 percent (about 19 minutes), which a single short dip does not reach.
-      # The `and on` guard drops the alert as soon as the series is gone (PVC recreated, pod moved to another node), otherwise the subquery keeps it firing for 3 hours.
+      # The `and` guard drops the alert as soon as the series is gone (PVC recreated, pod moved to another node), otherwise the subquery keeps it firing for 3 hours.
       # The alert resolves about 2h40m after the last low sample.
-      expr: avg_over_time(((kubelet_volume_stats_available_bytes{cluster_type="management_cluster", persistentvolumeclaim=~".*(alertmanager|grafana-postgresql|loki|mimir|prometheus|pyroscope|tempo).*"}/kubelet_volume_stats_capacity_bytes{cluster_type="management_cluster", persistentvolumeclaim=~".*(alertmanager|grafana-postgresql|loki|mimir|prometheus|pyroscope|tempo).*"}) < bool 0.10)[3h:1m]) > 0.10 and on(installation, cluster_id, instance, persistentvolumeclaim) kubelet_volume_stats_capacity_bytes{cluster_type="management_cluster", persistentvolumeclaim=~".*(alertmanager|grafana-postgresql|loki|mimir|prometheus|pyroscope|tempo).*"}
+      expr: avg_over_time(((kubelet_volume_stats_available_bytes{cluster_type="management_cluster", persistentvolumeclaim=~".*(alertmanager|grafana-postgresql|loki|mimir|prometheus|pyroscope|tempo).*"}/kubelet_volume_stats_capacity_bytes{cluster_type="management_cluster", persistentvolumeclaim=~".*(alertmanager|grafana-postgresql|loki|mimir|prometheus|pyroscope|tempo).*"}) < bool 0.10)[3h:1m]) > 0.10 and kubelet_volume_stats_capacity_bytes{cluster_type="management_cluster", persistentvolumeclaim=~".*(alertmanager|grafana-postgresql|loki|mimir|prometheus|pyroscope|tempo).*"}
       for: 30m
       labels:
         area: platform

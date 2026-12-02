@@ -97,8 +97,8 @@ spec:
     # The ServiceMonitor `team` label is left out of the grouping so it does not reach the alert routing.
     - alert: ServiceMonitorNotScraped
       annotations:
-        __dashboardUid__: servicemonitors-details
-        dashboardQueryParams: "orgId=1"
+        __dashboardUid__: alloy-metrics-targets
+        dashboardQueryParams: '{{`orgId=1&var-cluster_id={{ $labels.cluster_id }}&var-job={{ $labels.name }}`}}'
         description: '{{`Monitoring agent for cluster {{$labels.installation}}/{{$labels.cluster_id}} does not scrape ServiceMonitor {{$labels.namespace}}/{{$labels.name}}.`}}'
         summary: Monitoring agent does not scrape a ServiceMonitor.
         runbook_url: '{{`https://intranet.giantswarm.io/docs/support-and-ops/runbooks/service-monitor-not-scraped/?INSTALLATION={{ $labels.installation }}&CLUSTER={{ $labels.cluster_id }}&NAMESPACE={{ $labels.namespace }}&SERVICEMONITOR={{ $labels.name }}`}}'

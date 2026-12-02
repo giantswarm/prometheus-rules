@@ -206,8 +206,8 @@ tests:
               namespace: "monitoring"
               name: "dropped"
             exp_annotations:
-              __dashboardUid__: servicemonitors-details
-              dashboardQueryParams: "orgId=1"
+              __dashboardUid__: alloy-metrics-targets
+              dashboardQueryParams: "orgId=1&var-cluster_id=testinst&var-job=dropped"
               runbook_url: https://intranet.giantswarm.io/docs/support-and-ops/runbooks/service-monitor-not-scraped/?INSTALLATION=testinst&CLUSTER=testinst&NAMESPACE=monitoring&SERVICEMONITOR=dropped
               summary: "Monitoring agent does not scrape a ServiceMonitor."
               description: "Monitoring agent for cluster testinst/testinst does not scrape ServiceMonitor monitoring/dropped."
@@ -226,8 +226,8 @@ tests:
               namespace: "monitoring"
               name: "other-prometheus-only"
             exp_annotations:
-              __dashboardUid__: servicemonitors-details
-              dashboardQueryParams: "orgId=1"
+              __dashboardUid__: alloy-metrics-targets
+              dashboardQueryParams: "orgId=1&var-cluster_id=testinst&var-job=other-prometheus-only"
               runbook_url: https://intranet.giantswarm.io/docs/support-and-ops/runbooks/service-monitor-not-scraped/?INSTALLATION=testinst&CLUSTER=testinst&NAMESPACE=monitoring&SERVICEMONITOR=other-prometheus-only
               summary: "Monitoring agent does not scrape a ServiceMonitor."
               description: "Monitoring agent for cluster testinst/testinst does not scrape ServiceMonitor monitoring/other-prometheus-only."
@@ -246,8 +246,8 @@ tests:
               namespace: "example-app"
               name: "tenant-dropped"
             exp_annotations:
-              __dashboardUid__: servicemonitors-details
-              dashboardQueryParams: "orgId=1"
+              __dashboardUid__: alloy-metrics-targets
+              dashboardQueryParams: "orgId=1&var-cluster_id=testwc&var-job=tenant-dropped"
               runbook_url: https://intranet.giantswarm.io/docs/support-and-ops/runbooks/service-monitor-not-scraped/?INSTALLATION=testinst&CLUSTER=testwc&NAMESPACE=example-app&SERVICEMONITOR=tenant-dropped
               summary: "Monitoring agent does not scrape a ServiceMonitor."
               description: "Monitoring agent for cluster testinst/testwc does not scrape ServiceMonitor example-app/tenant-dropped."
@@ -266,8 +266,8 @@ tests:
               namespace: "monitoring"
               name: "scraped"
             exp_annotations:
-              __dashboardUid__: servicemonitors-details
-              dashboardQueryParams: "orgId=1"
+              __dashboardUid__: alloy-metrics-targets
+              dashboardQueryParams: "orgId=1&var-cluster_id=testwc&var-job=scraped"
               runbook_url: https://intranet.giantswarm.io/docs/support-and-ops/runbooks/service-monitor-not-scraped/?INSTALLATION=testinst&CLUSTER=testwc&NAMESPACE=monitoring&SERVICEMONITOR=scraped
               summary: "Monitoring agent does not scrape a ServiceMonitor."
               description: "Monitoring agent for cluster testinst/testwc does not scrape ServiceMonitor monitoring/scraped."

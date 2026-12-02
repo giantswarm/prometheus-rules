@@ -352,7 +352,7 @@ tests:
       - series: 'kube_cilium_clusterwidenetworkpolicy_info{name="default-deny-all-namespaces", installation="testinst", pipeline="testing", provider="capa", cluster_type="workload_cluster", cluster_id="wc9"}'
         values: "_x2880 1x1520"
       - series: 'cilium_drop_count_total{reason="Policy denied", direction="EGRESS", node="node1", installation="testinst", pipeline="testing", provider="capa", cluster_type="workload_cluster", cluster_id="wc9"}'
-        values: "0+6x2879 17280+180x1520"
+        values: "0+12x2879 34560+180x1520"
       - series: 'kube_namespace_created{namespace="kube-system", installation="testinst", pipeline="testing", provider="capa", cluster_type="workload_cluster", cluster_id="wc9"}'
         values: "1x4400"
     alert_rule_test:

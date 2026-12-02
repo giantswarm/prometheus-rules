@@ -74,10 +74,17 @@ spec:
       # rate is compared with the day before, and only on clusters that have the deny on.
       # The baseline is offset by a day so the jump stays out of it: the alert stays firing for
       # about a day instead of clearing after an hour.
-      # A cluster without a baseline (no policy drops before) counts as a jump. While no cluster
-      # has a baseline yet, for a day after these rules are deployed, the alert stays quiet.
+      # A cluster without a baseline (no policy drops before) counts as a jump, but only once
+      # the cluster has existed for a day: a younger cluster has no baseline to compare with.
+      # The age gate uses kube-system, which every cluster has, and not a clusterwide policy,
+      # which may only appear with the deny and would silence the day it is turned on.
+      # While no cluster has a baseline yet, for a day after these rules are deployed, the
+      # alert stays quiet.
       # The factor of 10 and the floor of 1/s come from a 7-day backtest across installations.
       # The drop metric has no namespace, so a customer workload without allows fires this too.
+      # That is why this is a ticket and not a page: on-call often can't fix it alone.
+      # Not cancelled outside working hours: the alert resolves after about a day, so a jump on
+      # a Friday evening would otherwise never open a ticket.
       # The deny gate looks back 10m so a kube-state-metrics restart doesn't reset the alert.
       expr: |-
         (
@@ -89,12 +96,13 @@ spec:
         )
         and on (cluster_id, installation)
         max by (cluster_id, installation) (max_over_time(kube_cilium_clusterwidenetworkpolicy_info{name="default-deny-all-namespaces"}[10m]))
+        and on (cluster_id, installation)
+        max by (cluster_id, installation) (kube_namespace_created{namespace="kube-system"} offset 1d)
       for: 10m
       labels:
         area: platform
         cancel_if_cluster_control_plane_unhealthy: "true"
-        cancel_if_outside_working_hours: "true"
-        severity: page
+        severity: ticket
         team: cabbage
         topic: cilium
     - alert: NetworkPolicyDenyOptOutOnGiantSwarmNamespace
@@ -104,8 +112,9 @@ spec:
       # The opt-out label takes a namespace out of the clusterwide deny. On kube-system and
       # giantswarm it removes the deny from Giant Swarm components. Not limited to clusters with
       # the deny on: the label does nothing until then, and leaves the namespaces open once the
-      # deny is turned on. Aggregated and looking back 10m so a kube-state-metrics restart or
-      # pod move doesn't resolve and re-page the alert.
+      # deny is turned on. Configuration drift, not an outage, so a ticket.
+      # Aggregated and looking back 10m so a kube-state-metrics restart or pod move doesn't
+      # resolve and reopen the alert.
       expr: |-
         max by (cluster_id, cluster_type, installation, pipeline, provider, namespace) (
           max_over_time(kube_namespace_labels{namespace=~"kube-system|giantswarm", label_policy_giantswarm_io_default_deny="false"}[10m])
@@ -113,9 +122,8 @@ spec:
       for: 5m
       labels:
         area: platform
-        cancel_if_outside_working_hours: "true"
         cancel_if_kube_state_metrics_down: "true"
-        severity: page
+        severity: ticket
         team: cabbage
         topic: cilium
     - alert: CiliumNetworkPolicyFailed

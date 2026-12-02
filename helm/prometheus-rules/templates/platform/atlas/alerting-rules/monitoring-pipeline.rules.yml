@@ -108,8 +108,8 @@ spec:
           or
           kube_servicemonitor_info{tenant!=""}
         )
-        unless on (cluster_id, namespace, name)
-        group by (cluster_id, namespace, name) (
+        unless on (cluster_id, installation, namespace, name)
+        group by (cluster_id, installation, namespace, name) (
           label_replace(
             label_replace(
               prometheus_target_scrape_pool_targets{component_id!="", scrape_job=~"serviceMonitor/[^/]+/[^/]+/.*"},
@@ -125,3 +125,5 @@ spec:
         team: atlas
         topic: observability
         cancel_if_outside_working_hours: "true"
+        cancel_if_monitoring_agent_down: "true"
+        cancel_if_kube_state_metrics_down: "true"

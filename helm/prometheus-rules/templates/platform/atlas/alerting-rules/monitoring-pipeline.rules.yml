@@ -86,3 +86,44 @@ spec:
         team: atlas
         topic: observability
         cancel_if_outside_working_hours: "true"
+    # The monitoring agent drops a ServiceMonitor it cannot turn into a scrape config.
+    # It creates no scrape pool and no `up` series for it, so JobScrapingFailure does not see it.
+    # The `team` and `tenant` filters keep only the ServiceMonitors the monitoring agent selects.
+    # The `component_id` filter keeps only the scrape pools of the monitoring agent.
+    # A ServiceMonitor that breaks on update keeps its old scrape pool until the monitoring agent restarts.
+    # The alert fires once the restart drops the scrape pool and metrics are lost.
+    # A ServiceMonitor with an empty `application.giantswarm.io/team` label is selected but not covered:
+    # kube_servicemonitor_info cannot tell an empty label from a missing one.
+    # The ServiceMonitor `team` label is left out of the grouping so it does not reach the alert routing.
+    - alert: ServiceMonitorNotScraped
+      annotations:
+        __dashboardUid__: alloy-metrics-targets
+        dashboardQueryParams: '{{`orgId=1&var-cluster_id={{ $labels.cluster_id }}&var-job={{ $labels.name }}`}}'
+        description: '{{`Monitoring agent for cluster {{$labels.installation}}/{{$labels.cluster_id}} does not scrape ServiceMonitor {{$labels.namespace}}/{{$labels.name}}.`}}'
+        summary: Monitoring agent does not scrape a ServiceMonitor.
+        runbook_url: '{{`https://intranet.giantswarm.io/docs/support-and-ops/runbooks/service-monitor-not-scraped/?INSTALLATION={{ $labels.installation }}&CLUSTER={{ $labels.cluster_id }}&NAMESPACE={{ $labels.namespace }}&SERVICEMONITOR={{ $labels.name }}`}}'
+      expr: |-
+        group by (cluster_id, installation, pipeline, provider, namespace, name) (
+          kube_servicemonitor_info{team!=""}
+          or
+          kube_servicemonitor_info{tenant!=""}
+        )
+        unless on (cluster_id, installation, namespace, name)
+        group by (cluster_id, installation, namespace, name) (
+          label_replace(
+            label_replace(
+              prometheus_target_scrape_pool_targets{component_id!="", scrape_job=~"serviceMonitor/[^/]+/[^/]+/.*"},
+              "namespace", "$1", "scrape_job", "serviceMonitor/([^/]+)/[^/]+/.*"
+            ),
+            "name", "$1", "scrape_job", "serviceMonitor/[^/]+/([^/]+)/.*"
+          )
+        )
+      for: 1h
+      labels:
+        area: platform
+        severity: page
+        team: atlas
+        topic: observability
+        cancel_if_outside_working_hours: "true"
+        cancel_if_monitoring_agent_down: "true"
+        cancel_if_kube_state_metrics_down: "true"

@@ -145,3 +145,121 @@ tests:
               runbook_url: https://intranet.giantswarm.io/docs/support-and-ops/runbooks/monitoring-pipeline/?INSTALLATION=foo&CLUSTER=bar
               __dashboardUid__: promRW001
               dashboardQueryParams: "orgId=1"
+
+  # Test ServiceMonitorNotScraped
+  - interval: 10m
+    input_series:
+      # Selected ServiceMonitor with a monitoring agent scrape pool: does not fire.
+      - series: 'kube_servicemonitor_info{job="kube-state-metrics", namespace="monitoring", name="scraped", team="atlas", installation="testinst", cluster_id="testinst", provider="capa", pipeline="testing", cluster_type="management_cluster", customer="example", organization="example"}'
+        values: "1+0x30"
+      - series: 'prometheus_target_scrape_pool_targets{job="alloy-metrics", namespace="kube-system", component_id="prometheus.operator.servicemonitors.default", scrape_job="serviceMonitor/monitoring/scraped/0", installation="testinst", cluster_id="testinst", provider="capa", pipeline="testing"}'
+        values: "1+0x30"
+      # Selected ServiceMonitor without a scrape pool: fires with team atlas, not with its own team label.
+      - series: 'kube_servicemonitor_info{job="kube-state-metrics", namespace="monitoring", name="dropped", team="example-team", installation="testinst", cluster_id="testinst", provider="capa", pipeline="testing", cluster_type="management_cluster", customer="example", organization="example"}'
+        values: "1+0x30"
+      # ServiceMonitor without team and tenant labels and without a scrape pool: does not fire.
+      - series: 'kube_servicemonitor_info{job="kube-state-metrics", namespace="default", name="unselected", installation="testinst", cluster_id="testinst", provider="capa", pipeline="testing", cluster_type="management_cluster", customer="example", organization="example"}'
+        values: "1+0x30"
+      # Selected ServiceMonitor with a scrape pool without component_id only: fires.
+      - series: 'kube_servicemonitor_info{job="kube-state-metrics", namespace="monitoring", name="other-prometheus-only", team="atlas", installation="testinst", cluster_id="testinst", provider="capa", pipeline="testing", cluster_type="management_cluster", customer="example", organization="example"}'
+        values: "1+0x30"
+      - series: 'prometheus_target_scrape_pool_targets{job="prometheus", namespace="example-prometheus", scrape_job="serviceMonitor/monitoring/other-prometheus-only/0", installation="testinst", cluster_id="testinst", provider="capa", pipeline="testing"}'
+        values: "1+0x30"
+      # Selected ServiceMonitor with two endpoints and a scrape pool for each: does not fire.
+      - series: 'kube_servicemonitor_info{job="kube-state-metrics", namespace="monitoring", name="multi-endpoint", team="atlas", installation="testinst", cluster_id="testinst", provider="capa", pipeline="testing", cluster_type="management_cluster", customer="example", organization="example"}'
+        values: "1+0x30"
+      - series: 'prometheus_target_scrape_pool_targets{job="alloy-metrics", namespace="kube-system", component_id="prometheus.operator.servicemonitors.default", scrape_job="serviceMonitor/monitoring/multi-endpoint/0", installation="testinst", cluster_id="testinst", provider="capa", pipeline="testing"}'
+        values: "1+0x30"
+      - series: 'prometheus_target_scrape_pool_targets{job="alloy-metrics", namespace="kube-system", component_id="prometheus.operator.servicemonitors.default", scrape_job="serviceMonitor/monitoring/multi-endpoint/1", installation="testinst", cluster_id="testinst", provider="capa", pipeline="testing"}'
+        values: "1+0x30"
+      # Tenant-only ServiceMonitor with a scrape pool: does not fire.
+      - series: 'kube_servicemonitor_info{job="kube-state-metrics", namespace="example-app", name="tenant-scraped", tenant="example-tenant", installation="testinst", cluster_id="testwc", provider="capa", pipeline="testing", cluster_type="workload_cluster", customer="example", organization="example"}'
+        values: "1+0x30"
+      - series: 'prometheus_target_scrape_pool_targets{job="alloy-metrics", namespace="kube-system", component_id="prometheus.operator.servicemonitors.default", scrape_job="serviceMonitor/example-app/tenant-scraped/0", installation="testinst", cluster_id="testwc", provider="capa", pipeline="testing"}'
+        values: "1+0x30"
+      # Tenant-only ServiceMonitor without a scrape pool: fires.
+      - series: 'kube_servicemonitor_info{job="kube-state-metrics", namespace="example-app", name="tenant-dropped", tenant="example-tenant", installation="testinst", cluster_id="testwc", provider="capa", pipeline="testing", cluster_type="workload_cluster", customer="example", organization="example"}'
+        values: "1+0x30"
+      # Selected ServiceMonitor whose scrape pool exists on another cluster only: fires.
+      - series: 'kube_servicemonitor_info{job="kube-state-metrics", namespace="monitoring", name="scraped", team="atlas", installation="testinst", cluster_id="testwc", provider="capa", pipeline="testing", cluster_type="workload_cluster", customer="example", organization="example"}'
+        values: "1+0x30"
+    alert_rule_test:
+      # The alert is pending before the `for` duration.
+      - alertname: ServiceMonitorNotScraped
+        eval_time: 30m
+        exp_alerts: []
+      - alertname: ServiceMonitorNotScraped
+        eval_time: 2h
+        exp_alerts:
+          - exp_labels:
+              area: platform
+              severity: page
+              team: atlas
+              topic: observability
+              cancel_if_outside_working_hours: "true"
+              cluster_id: "testinst"
+              installation: "testinst"
+              provider: "capa"
+              pipeline: "testing"
+              namespace: "monitoring"
+              name: "dropped"
+            exp_annotations:
+              __dashboardUid__: servicemonitors-details
+              dashboardQueryParams: "orgId=1"
+              runbook_url: https://intranet.giantswarm.io/docs/support-and-ops/runbooks/service-monitor-not-scraped/?INSTALLATION=testinst&CLUSTER=testinst&NAMESPACE=monitoring&SERVICEMONITOR=dropped
+              summary: "Monitoring agent does not scrape a ServiceMonitor."
+              description: "Monitoring agent for cluster testinst/testinst does not scrape ServiceMonitor monitoring/dropped."
+          - exp_labels:
+              area: platform
+              severity: page
+              team: atlas
+              topic: observability
+              cancel_if_outside_working_hours: "true"
+              cluster_id: "testinst"
+              installation: "testinst"
+              provider: "capa"
+              pipeline: "testing"
+              namespace: "monitoring"
+              name: "other-prometheus-only"
+            exp_annotations:
+              __dashboardUid__: servicemonitors-details
+              dashboardQueryParams: "orgId=1"
+              runbook_url: https://intranet.giantswarm.io/docs/support-and-ops/runbooks/service-monitor-not-scraped/?INSTALLATION=testinst&CLUSTER=testinst&NAMESPACE=monitoring&SERVICEMONITOR=other-prometheus-only
+              summary: "Monitoring agent does not scrape a ServiceMonitor."
+              description: "Monitoring agent for cluster testinst/testinst does not scrape ServiceMonitor monitoring/other-prometheus-only."
+          - exp_labels:
+              area: platform
+              severity: page
+              team: atlas
+              topic: observability
+              cancel_if_outside_working_hours: "true"
+              cluster_id: "testwc"
+              installation: "testinst"
+              provider: "capa"
+              pipeline: "testing"
+              namespace: "example-app"
+              name: "tenant-dropped"
+            exp_annotations:
+              __dashboardUid__: servicemonitors-details
+              dashboardQueryParams: "orgId=1"
+              runbook_url: https://intranet.giantswarm.io/docs/support-and-ops/runbooks/service-monitor-not-scraped/?INSTALLATION=testinst&CLUSTER=testwc&NAMESPACE=example-app&SERVICEMONITOR=tenant-dropped
+              summary: "Monitoring agent does not scrape a ServiceMonitor."
+              description: "Monitoring agent for cluster testinst/testwc does not scrape ServiceMonitor example-app/tenant-dropped."
+          - exp_labels:
+              area: platform
+              severity: page
+              team: atlas
+              topic: observability
+              cancel_if_outside_working_hours: "true"
+              cluster_id: "testwc"
+              installation: "testinst"
+              provider: "capa"
+              pipeline: "testing"
+              namespace: "monitoring"
+              name: "scraped"
+            exp_annotations:
+              __dashboardUid__: servicemonitors-details
+              dashboardQueryParams: "orgId=1"
+              runbook_url: https://intranet.giantswarm.io/docs/support-and-ops/runbooks/service-monitor-not-scraped/?INSTALLATION=testinst&CLUSTER=testwc&NAMESPACE=monitoring&SERVICEMONITOR=scraped
+              summary: "Monitoring agent does not scrape a ServiceMonitor."
+              description: "Monitoring agent for cluster testinst/testwc does not scrape ServiceMonitor monitoring/scraped."

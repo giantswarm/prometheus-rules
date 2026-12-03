@@ -20,7 +20,7 @@ spec:
       labels:
         area: platform
         severity: notify
-        team: honeybadger
+        team: octopus
         topic: qa
     - alert: OperatorNotReconcilingHoneybadger
       annotations:
@@ -30,7 +30,7 @@ spec:
       labels:
         area: platform
         severity: notify
-        team: honeybadger
+        team: octopus
         topic: releng
     - alert: OperatorkitErrorRateTooHighPhoenix
       annotations:
@@ -41,7 +41,7 @@ spec:
       labels:
         area: kaas
         severity: page
-        team: phoenix
+        team: octopus
         cancel_if_outside_working_hours: "true"
         topic: qa
     # In case something stops an operator from reconciling CRs we want to
@@ -55,7 +55,7 @@ spec:
       labels:
         area: kaas
         severity: notify
-        team: phoenix
+        team: octopus
         topic: qa
     # In case something stops an operator from reconciling CRs we want to
     # be paged to be able to fix the issue immediately.
@@ -68,7 +68,7 @@ spec:
       labels:
         area: kaas
         severity: notify
-        team: {{ include "providerTeam" . }}
+        team: octopus
         topic: qa
     # In case something stops an operator from reconciling CRs we want to
     # be paged to be able to fix the issue immediately.
@@ -82,5 +82,5 @@ spec:
         area: kaas
         cancel_if_outside_working_hours: "true"
         severity: page
-        team: {{ include "providerTeam" . }}
+        team: octopus
         topic: qa

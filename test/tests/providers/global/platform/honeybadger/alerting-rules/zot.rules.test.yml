@@ -20,7 +20,7 @@ tests:
               deployment: "zot-zot"
               namespace: "zot"
               severity: "page"
-              team: "honeybadger"
+              team: octopus
               topic: "managementcluster"
             exp_annotations:
               description: "Zot deployment zot/zot-zot is not satisfied."
@@ -42,7 +42,7 @@ tests:
               namespace: "zot"
               persistentvolumeclaim: "zot-zot-pvc"
               severity: "page"
-              team: "honeybadger"
+              team: octopus
               topic: "managementcluster"
             exp_annotations:
               description: "The Zot PersistentVolume claimed by zot-zot-pvc in namespace zot is at least 80% full and projected to fill up soon."

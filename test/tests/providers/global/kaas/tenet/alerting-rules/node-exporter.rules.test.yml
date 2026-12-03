@@ -28,7 +28,7 @@ tests:
               instance: "10.0.5.111:10300"
               namespace: "kube-system"
               severity: "page"
-              team: "tenet"
+              team: octopus
               topic: "observability"
             exp_annotations:
               description: "NodeExporter Collector cpu on 10.0.5.111:10300 is failed."
@@ -88,7 +88,7 @@ tests:
               provider: "capa"
               region: "eu-west-1"
               severity: "page"
-              team: "tenet"
+              team: octopus
               topic: "observability"
             exp_annotations:
               description: 'Data used in the Grafana Cloud Resource Usage dashboard is incorrect for cluster mycluster.'
@@ -117,7 +117,7 @@ tests:
               provider: "capa"
               region: "eu-west-1"
               severity: "page"
-              team: "tenet"
+              team: octopus
               topic: "observability"
             exp_annotations:
               description: 'Data used in the Grafana Cloud Resource Usage dashboard is incorrect for cluster mycluster.'

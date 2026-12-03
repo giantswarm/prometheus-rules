@@ -21,7 +21,7 @@ spec:
         cancel_if_outside_working_hours: "true"
         cancel_if_cluster_has_no_workers: "true"
         severity: notify
-        team: tenet
+        team: octopus
         topic: cluster-autoscaler
     - alert: ClusterAutoscalerFailedScaling
       annotations:
@@ -32,5 +32,5 @@ spec:
         cancel_if_outside_working_hours: "true"
         cancel_if_cluster_has_no_workers: "true"
         severity: page
-        team: tenet
+        team: octopus
         topic: cluster-autoscaler

@@ -37,7 +37,7 @@ tests:
               cluster_namespace: "org-example"
               installation: "exampleinstallation"
               severity: "page"
-              team: "honeybadger"
+              team: octopus
               topic: "releng"
             exp_annotations:
               description: "Cluster org-example/examplecluster has no services CIDR, so cluster-apps-operator is emitting the installation default clusterDNSIP."

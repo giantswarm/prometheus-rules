@@ -22,7 +22,7 @@ spec:
         cancel_if_kube_state_metrics_down: "true"
         cancel_if_outside_working_hours: {{ include "workingHoursOnly" . }}
         severity: page
-        team: cabbage
+        team: octopus
         topic: dns
     - alert: FluxHelmReleaseFailed
       annotations:
@@ -37,7 +37,7 @@ spec:
         cancel_if_kube_state_metrics_down: "true"
         cancel_if_monitoring_agent_down: "true"
         severity: page
-        team: cabbage
+        team: octopus
         topic: dns
         namespace: |-
           {{`{{ $labels.exported_namespace }}`}}
@@ -61,7 +61,7 @@ spec:
         cancel_if_kube_state_metrics_down: "true"
         cancel_if_outside_working_hours: "true"
         severity: page
-        team: cabbage
+        team: octopus
         topic: dns
       annotations:
         description: '{{`CoreDNS HPA {{ $labels.namespace }}/{{ or $labels.horizontalpodautoscaler $labels.hpa }} has been at its maximum replica count for over 2h.`}}'

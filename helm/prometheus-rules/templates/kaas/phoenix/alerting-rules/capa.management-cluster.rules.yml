@@ -24,7 +24,7 @@ spec:
         cancel_if_monitoring_agent_down: "true"
         cancel_if_outside_working_hours: "true"
         severity: page
-        team: phoenix
+        team: octopus
         topic: managementcluster
     - alert: ManagementClusterContainerIsRestartingTooFrequentlyCAPA
       annotations:
@@ -40,7 +40,7 @@ spec:
         cancel_if_monitoring_agent_down: "true"
         cancel_if_outside_working_hours: "true"
         severity: page
-        team: phoenix
+        team: octopus
         topic: kubernetes
     - alert: ManagementClusterDeploymentMissingCAPA
       annotations:
@@ -59,7 +59,7 @@ spec:
         cancel_if_monitoring_agent_down: "true"
         cancel_if_outside_working_hours: "true"
         severity: page
-        team: phoenix
+        team: octopus
         topic: kubernetes
     - alert: CAPATooManyReconciliations
       annotations:
@@ -75,6 +75,6 @@ spec:
         cancel_if_monitoring_agent_down: "true"
         cancel_if_outside_working_hours: "true"
         severity: page
-        team: phoenix
+        team: octopus
         topic: kubernetes
 {{- end }}

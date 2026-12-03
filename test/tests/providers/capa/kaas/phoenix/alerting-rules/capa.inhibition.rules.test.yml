@@ -24,7 +24,7 @@ tests:
               name: "testinst"
               pipeline: "testing"
               status: "True"
-              team: "phoenix"
+              team: octopus
               topic: "status"
               type: "ControlPlaneReady"
             exp_annotations:
@@ -40,7 +40,7 @@ tests:
               name: "testinst"
               pipeline: "testing"
               status: "True"
-              team: "phoenix"
+              team: octopus
               topic: "status"
               type: "ControlPlaneReady"
             exp_annotations:

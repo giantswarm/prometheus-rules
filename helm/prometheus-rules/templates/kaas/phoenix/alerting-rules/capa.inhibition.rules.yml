@@ -32,6 +32,6 @@ spec:
       labels:
         area: kaas
         has_worker_nodes: "false"
-        team: phoenix
+        team: octopus
         topic: status
 {{- end }}

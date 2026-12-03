@@ -20,7 +20,7 @@ spec:
         area: platform
         cancel_if_outside_working_hours: "true"
         severity: page
-        team: honeybadger
+        team: octopus
         topic: releng
     - alert: ManagementClusterAppFailed
       annotations:
@@ -131,7 +131,7 @@ spec:
         cancel_if_cluster_control_plane_unhealthy: "true"
         cancel_if_outside_working_hours: "true"
         severity: notify
-        team: honeybadger
+        team: octopus
         topic: releng
     - alert: AppExporterDown
       annotations:
@@ -144,5 +144,5 @@ spec:
         cancel_if_cluster_control_plane_unhealthy: "true"
         cancel_if_outside_working_hours: {{ include "workingHoursOnly" . }}
         severity: page
-        team: honeybadger
+        team: octopus
         topic: releng

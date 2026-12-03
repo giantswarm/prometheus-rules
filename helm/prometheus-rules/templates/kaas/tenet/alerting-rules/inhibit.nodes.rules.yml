@@ -17,7 +17,7 @@ spec:
       labels:
         area: kaas
         node_not_ready: "true"
-        team: tenet
+        team: octopus
         topic: kubernetes
     - alert: InhibitionNodeUnschedulable
       annotations:
@@ -26,5 +26,5 @@ spec:
       labels:
         area: kaas
         node_unschedulable: "true"
-        team: tenet
+        team: octopus
         topic: kubernetes

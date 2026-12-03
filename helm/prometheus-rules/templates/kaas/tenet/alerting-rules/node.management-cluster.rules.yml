@@ -39,7 +39,7 @@ spec:
         cancel_if_kube_state_metrics_down: "true"
         cancel_if_outside_working_hours: {{ include "workingHoursOnly" . }}
         severity: notify
-        team: {{ include "providerTeam" . }}
+        team: octopus
         topic: kubernetes
     - alert: NodeHasConstantOOMKills
       annotations:
@@ -51,7 +51,7 @@ spec:
         cancel_if_kube_state_metrics_down: "true"
         cancel_if_outside_working_hours: {{ include "workingHoursOnly" . }}
         severity: notify
-        team: {{ include "providerTeam" . }}
+        team: octopus
         topic: kubernetes
     - alert: NodeConnTrackAlmostExhausted
       annotations:
@@ -63,7 +63,7 @@ spec:
         area: kaas
         cancel_if_outside_working_hours: {{ include "workingHoursOnly" . }}
         severity: page
-        team: {{ include "providerTeam" . }}
+        team: octopus
         topic: kubernetes
     - alert: MachineEntropyTooLow
       annotations:
@@ -75,7 +75,7 @@ spec:
         area: kaas
         cancel_if_outside_working_hours: {{ include "workingHoursOnly" . }}
         severity: notify
-        team: {{ include "providerTeam" . }}
+        team: octopus
         topic: infrastructure
     - alert: MachineAllocatedFileDescriptorsTooHigh
       annotations:
@@ -87,7 +87,7 @@ spec:
         area: kaas
         cancel_if_outside_working_hours: {{ include "workingHoursOnly" . }}
         severity: notify
-        team: {{ include "providerTeam" . }}
+        team: octopus
         topic: infrastructure
     # Alert if load average is 2 times the number of CPUs.
     - alert: MachineLoadTooHigh
@@ -103,7 +103,7 @@ spec:
         area: kaas
         cancel_if_outside_working_hours: {{ include "workingHoursOnly" . }}
         severity: notify
-        team: {{ include "providerTeam" . }}
+        team: octopus
         topic: infrastructure
     - alert: MachineMemoryUsageTooHigh
       annotations:
@@ -114,5 +114,5 @@ spec:
         area: kaas
         cancel_if_outside_working_hours: {{ include "workingHoursOnly" . }}
         severity: notify
-        team: {{ include "providerTeam" . }}
+        team: octopus
         topic: infrastructure

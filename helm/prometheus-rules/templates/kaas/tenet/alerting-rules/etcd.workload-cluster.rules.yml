@@ -22,7 +22,7 @@ spec:
         cancel_if_control_plane_node_down: "true"
         cancel_if_kubelet_down: "true"
         severity: page
-        team: tenet
+        team: octopus
         topic: etcd
     - alert: WorkloadClusterEtcdCommitDurationTooHigh
       annotations:
@@ -34,7 +34,7 @@ spec:
         area: kaas
         severity: notify
         cancel_if_outside_working_hours: "true"
-        team: tenet
+        team: octopus
         topic: etcd
     - alert: WorkloadClusterEtcdWALFsyncDurationTooHigh
       annotations:
@@ -46,7 +46,7 @@ spec:
         area: kaas
         severity: notify
         cancel_if_outside_working_hours: "true"
-        team: tenet
+        team: octopus
         topic: etcd
     - alert: WorkloadClusterEtcdDBSizeTooLarge
       annotations:
@@ -58,7 +58,7 @@ spec:
         area: kaas
         severity: notify
         cancel_if_outside_working_hours: "true"
-        team: tenet
+        team: octopus
         topic: etcd
     - alert: WorkloadClusterEtcdDBSizeAlmostAtQuota
       annotations:
@@ -70,7 +70,7 @@ spec:
         area: kaas
         cancel_if_outside_working_hours: {{ include "workingHoursOnly" . }}
         severity: page
-        team: tenet
+        team: octopus
         topic: etcd
     - alert: WorkloadClusterEtcdDBSizeGrowingTowardsQuota
       annotations:
@@ -87,7 +87,7 @@ spec:
         area: kaas
         cancel_if_outside_working_hours: "true"
         severity: notify
-        team: tenet
+        team: octopus
         topic: etcd
     - alert: WorkloadClusterEtcdDBNeedsDefragmentation
       annotations:
@@ -106,7 +106,7 @@ spec:
         area: kaas
         cancel_if_outside_working_hours: "true"
         severity: notify
-        team: tenet
+        team: octopus
         topic: etcd
     - alert: WorkloadClusterEtcdNumberOfLeaderChangesTooHigh
       annotations:
@@ -115,7 +115,7 @@ spec:
       labels:
         area: kaas
         severity: notify
-        team: tenet
+        team: octopus
         topic: etcd
     - alert: WorkloadClusterEtcdHasNoLeader
       annotations:
@@ -127,7 +127,7 @@ spec:
         area: kaas
         cancel_if_outside_working_hours: {{ include "workingHoursOnly" . }}
         severity: page
-        team: tenet
+        team: octopus
         topic: etcd
     - alert: WorkloadClusterEtcdQuorumLost
       annotations:
@@ -139,7 +139,7 @@ spec:
         area: kaas
         cancel_if_outside_working_hours: {{ include "workingHoursOnly" . }}
         severity: notify
-        team: tenet
+        team: octopus
         topic: etcd
     - alert: WorkloadClusterEtcdMetricsMissing
       annotations:
@@ -151,5 +151,5 @@ spec:
         area: kaas
         cancel_if_outside_working_hours: "true"
         severity: page
-        team: tenet
+        team: octopus
         topic: etcd

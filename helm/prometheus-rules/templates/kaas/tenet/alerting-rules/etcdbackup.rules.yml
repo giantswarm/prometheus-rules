@@ -21,7 +21,7 @@ spec:
         cancel_if_kube_state_metrics_down: "true"
         cancel_if_outside_working_hours: "true"
         severity: page
-        team: tenet
+        team: octopus
         topic: etcd-backup
     - alert: LatestETCDBackup2DaysOld
       annotations:
@@ -36,7 +36,7 @@ spec:
         area: kaas
         cancel_if_outside_working_hours: "true"
         severity: page
-        team: tenet
+        team: octopus
         topic: etcd-backup
     - alert: ETCDBackupFailing
       annotations:
@@ -53,7 +53,7 @@ spec:
         cancel_if_outside_working_hours: "true"
         cancel_if_metrics_broken: "true"
         severity: page
-        team: tenet
+        team: octopus
         topic: etcd-backup
     - alert: ETCDBackupMetricsMissing
       annotations:
@@ -66,5 +66,5 @@ spec:
         cancel_if_outside_working_hours: "true"
         cancel_if_metrics_broken: "true"
         severity: page
-        team: tenet
+        team: octopus
         topic: etcd-backup

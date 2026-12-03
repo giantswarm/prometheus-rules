@@ -23,7 +23,7 @@ spec:
         area: kaas
         cancel_if_outside_working_hours: {{ include "workingHoursOnly" . }}
         severity: notify
-        team: tenet
+        team: octopus
         topic: kubernetes
 
     # Webhooks that are not explicitely owner by any team (customer owned ones).
@@ -51,7 +51,7 @@ spec:
         area: kaas
         cancel_if_outside_working_hours: {{ include "workingHoursOnly" . }}
         severity: page
-        team: honeybadger
+        team: octopus
         topic: kubernetes
 
     # Webhooks owned by Shield
@@ -79,7 +79,7 @@ spec:
         area: kaas
         cancel_if_outside_working_hours: {{ include "workingHoursOnly" . }}
         severity: page
-        team: cabbage
+        team: octopus
         topic: kubernetes
 
     # Webhooks owned by Phoenix
@@ -93,7 +93,7 @@ spec:
         area: kaas
         cancel_if_outside_working_hours: {{ include "workingHoursOnly" . }}
         severity: page
-        team: phoenix
+        team: octopus
         topic: kubernetes
 
     # Webhooks owned by Atlas
@@ -121,5 +121,5 @@ spec:
         area: kaas
         cancel_if_outside_working_hours: {{ include "workingHoursOnly" . }}
         severity: page
-        team: tenet
+        team: octopus
         topic: kubernetes

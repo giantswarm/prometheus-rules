@@ -22,7 +22,7 @@ tests:
           - exp_labels:
               area: platform
               severity: page
-              team: cabbage
+              team: octopus
               topic: cilium
               cancel_if_outside_working_hours: "true"
               map_name: "policy_00001"
@@ -46,7 +46,7 @@ tests:
           - exp_labels:
               area: platform
               severity: page
-              team: cabbage
+              team: octopus
               topic: cilium
               map_name: "policy_00001"
               installation: testinst
@@ -76,7 +76,7 @@ tests:
           - exp_labels:
               area: platform
               severity: page
-              team: cabbage
+              team: octopus
               topic: cilium
               cancel_if_outside_working_hours: "true"
               installation: testinst
@@ -102,7 +102,7 @@ tests:
           - exp_labels:
               area: platform
               severity: page
-              team: cabbage
+              team: octopus
               topic: cilium
               cancel_if_outside_working_hours: "true"
               installation: testinst
@@ -128,7 +128,7 @@ tests:
           - exp_labels:
               area: platform
               severity: page
-              team: cabbage
+              team: octopus
               topic: cilium
               cancel_if_outside_working_hours: "true"
               name: hubble-server-certs
@@ -159,7 +159,7 @@ tests:
           - exp_labels:
               area: platform
               severity: page
-              team: cabbage
+              team: octopus
               topic: cilium
               cancel_if_outside_working_hours: "true"
               cancel_if_kube_state_metrics_down: "true"
@@ -195,7 +195,7 @@ tests:
           - exp_labels:
               area: platform
               severity: page
-              team: cabbage
+              team: octopus
               topic: cilium
               cancel_if_outside_working_hours: "true"
               installation: testinst
@@ -252,7 +252,7 @@ tests:
           - exp_labels:
               area: platform
               severity: ticket
-              team: cabbage
+              team: octopus
               topic: cilium
               cancel_if_cluster_control_plane_unhealthy: "true"
               direction: EGRESS
@@ -270,7 +270,7 @@ tests:
           - exp_labels:
               area: platform
               severity: ticket
-              team: cabbage
+              team: octopus
               topic: cilium
               cancel_if_cluster_control_plane_unhealthy: "true"
               direction: EGRESS
@@ -288,7 +288,7 @@ tests:
           - exp_labels:
               area: platform
               severity: ticket
-              team: cabbage
+              team: octopus
               topic: cilium
               cancel_if_cluster_control_plane_unhealthy: "true"
               direction: EGRESS
@@ -306,7 +306,7 @@ tests:
           - exp_labels:
               area: platform
               severity: ticket
-              team: cabbage
+              team: octopus
               topic: cilium
               cancel_if_cluster_control_plane_unhealthy: "true"
               direction: EGRESS
@@ -364,7 +364,7 @@ tests:
           - exp_labels:
               area: platform
               severity: ticket
-              team: cabbage
+              team: octopus
               topic: cilium
               cancel_if_cluster_control_plane_unhealthy: "true"
               direction: INGRESS
@@ -379,7 +379,7 @@ tests:
           - exp_labels:
               area: platform
               severity: ticket
-              team: cabbage
+              team: octopus
               topic: cilium
               cancel_if_cluster_control_plane_unhealthy: "true"
               direction: EGRESS
@@ -394,7 +394,7 @@ tests:
           - exp_labels:
               area: platform
               severity: ticket
-              team: cabbage
+              team: octopus
               topic: cilium
               cancel_if_cluster_control_plane_unhealthy: "true"
               direction: EGRESS
@@ -441,7 +441,7 @@ tests:
           - exp_labels:
               area: platform
               severity: ticket
-              team: cabbage
+              team: octopus
               topic: cilium
               cancel_if_kube_state_metrics_down: "true"
               namespace: kube-system
@@ -456,7 +456,7 @@ tests:
           - exp_labels:
               area: platform
               severity: ticket
-              team: cabbage
+              team: octopus
               topic: cilium
               cancel_if_kube_state_metrics_down: "true"
               namespace: giantswarm

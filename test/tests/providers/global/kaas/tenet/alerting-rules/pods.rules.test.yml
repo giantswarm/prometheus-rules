@@ -36,7 +36,7 @@ tests:
               provider: "capa"
               region: "us-east-1"
               severity: "page"
-              team: "phoenix"
+              team: octopus
               topic: "workloadcluster"
             exp_annotations:
               __dashboardUid__: "unschedulable-pods"

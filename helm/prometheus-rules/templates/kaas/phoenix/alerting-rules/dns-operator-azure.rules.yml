@@ -23,7 +23,7 @@ spec:
             area: kaas
             cancel_if_outside_working_hours: {{include "workingHoursOnly" .}}
             severity: notify
-            team: phoenix
+            team: octopus
             topic: managementcluster
         - alert: AzureDNSOperatorAPIErrorRate
           annotations:
@@ -37,6 +37,6 @@ spec:
             area: kaas
             cancel_if_outside_working_hours: {{include "workingHoursOnly" .}}
             severity: notify
-            team: phoenix
+            team: octopus
             topic: managementcluster
 {{- end }}

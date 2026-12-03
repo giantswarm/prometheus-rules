@@ -24,7 +24,7 @@ spec:
         cancel_if_kube_state_metrics_down: "true"
         cancel_if_outside_working_hours: "true"
         severity: notify
-        team: tenet
+        team: octopus
         topic: autoscaling
     - alert: FluxHelmReleaseFailed
       annotations:
@@ -49,7 +49,7 @@ spec:
         cancel_if_kube_state_metrics_down: "true"
         cancel_if_monitoring_agent_down: "true"
         severity: page
-        team: {{ include "providerTeam" . }}
+        team: octopus
         topic: autoscaling
         namespace: |-
           {{`{{ $labels.exported_namespace }}`}}

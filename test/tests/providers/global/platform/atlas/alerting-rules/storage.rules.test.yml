@@ -102,7 +102,7 @@ tests:
       - series: 'kubelet_volume_stats_capacity_bytes{cluster_type="management_cluster", cluster_id="bar", installation="myinstall", instance="10.0.0.10:10250", persistentvolumeclaim="data-loki-write-0"}'
         values: "100x60 _x639"
     alert_rule_test:
-      # The vanished series fires while it is low (minute 60 is the first sample without a value).
+      # The vanished series fires while it is low (`5x60` gives 61 samples, minutes 0 to 60, so minute 61 is the first sample without a value).
       - alertname: ObservabilityStorageSpaceRepeatedlyLow
         eval_time: 60m
         exp_alerts:

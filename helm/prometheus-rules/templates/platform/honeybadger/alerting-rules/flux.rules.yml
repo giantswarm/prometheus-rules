@@ -21,7 +21,7 @@ spec:
         cancel_if_kube_state_metrics_down: "true"
         cancel_if_outside_working_hours: {{ include "workingHoursOnly" . }}
         severity: page
-        team: honeybadger
+        team: octopus
         topic: managementcluster
     - alert: FluxNonCriticalDeploymentNotSatisfied
       annotations:
@@ -34,7 +34,7 @@ spec:
         cancel_if_kube_state_metrics_down: "true"
         cancel_if_outside_working_hours: "true"
         severity: page
-        team: honeybadger
+        team: octopus
         topic: managementcluster
 #
 # FluxGiantswarmHelmReleaseFailed
@@ -56,7 +56,7 @@ spec:
         max by (cluster_id, cluster_type, installation, pipeline, provider, exported_namespace, name, team) (
           label_replace(
             gotk_resource_info{job="flux-ksm", ready="False", customresource_kind="HelmRelease", cluster_type="management_cluster", exported_namespace=~"flux-giantswarm|giantswarm"},
-            "team", "honeybadger", "team", "^$"
+            "team", "octopus", "team", "^$"
           )
         ) > 0
       for: 10m
@@ -113,7 +113,7 @@ spec:
         area: platform
         cancel_if_outside_working_hours: "true"
         severity: page
-        team: honeybadger
+        team: octopus
         topic: releng
         namespace: |-
           {{`{{ $labels.exported_namespace }}`}}
@@ -139,7 +139,7 @@ spec:
         area: platform
         cancel_if_outside_working_hours: "true"
         severity: page
-        team: honeybadger
+        team: octopus
         topic: releng
 #
 # FluxWorkloadClusterKustomizationFailed
@@ -157,7 +157,7 @@ spec:
         area: platform
         severity: page
         cancel_if_outside_working_hours: "true"
-        team: honeybadger
+        team: octopus
         topic: releng
 #
 # FluxSourceCriticalFailed
@@ -178,7 +178,7 @@ spec:
         cancel_if_metrics_broken: "true"
         cancel_if_monitoring_agent_down: "true"
         severity: page
-        team: honeybadger
+        team: octopus
         topic: releng
 #
 # FluxSourceFailed
@@ -200,7 +200,7 @@ spec:
         cancel_if_metrics_broken: "true"
         cancel_if_monitoring_agent_down: "true"
         severity: page
-        team: honeybadger
+        team: octopus
         topic: releng
 #
 # FluxWorkloadClusterSourceFailed
@@ -221,7 +221,7 @@ spec:
         cancel_if_metrics_broken: "true"
         cancel_if_monitoring_agent_down: "true"
         severity: page
-        team: honeybadger
+        team: octopus
         topic: releng
     # this alert checks average reconciliation times in 10 min windows, then calculates monthly error budget usage for it
     - alert: FluxReconciliationLongErrorBudgetLow
@@ -244,7 +244,7 @@ spec:
         area: platform
         cancel_if_outside_working_hours: "true"
         severity: page
-        team: honeybadger
+        team: octopus
         topic: releng
     - alert: FluxSuspendedForTooLong
       annotations:
@@ -257,7 +257,7 @@ spec:
         area: platform
         cancel_if_outside_working_hours: "true"
         severity: page
-        team: honeybadger
+        team: octopus
         topic: releng
 #
 # FluxMetricsMissing
@@ -279,7 +279,7 @@ spec:
         cancel_if_metrics_broken: "true"
         cancel_if_monitoring_agent_down: "true"
         severity: page
-        team: honeybadger
+        team: octopus
         topic: releng
     - alert: FluxWorkqueueTooLong
       annotations:
@@ -293,5 +293,5 @@ spec:
         area: platform
         cancel_if_outside_working_hours: "true"
         severity: page
-        team: honeybadger
+        team: octopus
         topic: releng

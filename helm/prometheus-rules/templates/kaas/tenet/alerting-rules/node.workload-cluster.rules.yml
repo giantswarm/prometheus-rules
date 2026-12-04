@@ -21,7 +21,7 @@ spec:
         cancel_if_kube_state_metrics_down: "true"
         cancel_if_outside_working_hours: {{ include "workingHoursOnly" . }}
         severity: notify
-        team: {{ include "providerTeam" . }}
+        team: octopus
         topic: kubernetes
     - alert: WorkloadClusterControlPlaneNodeMissing
       annotations:
@@ -34,7 +34,7 @@ spec:
         cancel_if_kube_state_metrics_down: "true"
         control_plane_node_down: "true"
         severity: page
-        team: {{ include "providerTeam" . }}
+        team: octopus
         topic: kubernetes
     - alert: WorkloadClusterHAControlPlaneDownForTooLong
       annotations:
@@ -48,7 +48,7 @@ spec:
         cancel_if_outside_working_hours: "true"
         control_plane_node_down: "true"
         severity: page
-        team: {{ include "providerTeam" . }}
+        team: octopus
         topic: kubernetes
     - alert: NodeStateFlappingUnderLoad
       # Check if the kubelet status is flapping, unless the node is under load.
@@ -79,7 +79,7 @@ spec:
         cancel_if_kube_state_metrics_down: "true"
         cancel_if_outside_working_hours: {{ include "workingHoursOnly" . }}
         severity: notify
-        team: {{ include "providerTeam" . }}
+        team: octopus
         topic: kubernetes
     - alert: NodeHasConstantOOMKills
       # Check if a core component is restarted because memory reasons
@@ -93,7 +93,7 @@ spec:
         cancel_if_kube_state_metrics_down: "true"
         cancel_if_outside_working_hours: {{ include "workingHoursOnly" . }}
         severity: notify
-        team: {{ include "providerTeam" . }}
+        team: octopus
         topic: kubernetes
     - alert: NodeConnTrackAlmostExhausted
       annotations:
@@ -105,7 +105,7 @@ spec:
         area: kaas
         cancel_if_outside_working_hours: {{ include "workingHoursOnly" . }}
         severity: page
-        team: {{ include "providerTeam" . }}
+        team: octopus
         topic: kubernetes
     - alert: MachineEntropyTooLow
       annotations:
@@ -117,7 +117,7 @@ spec:
         area: kaas
         cancel_if_outside_working_hours: {{ include "workingHoursOnly" . }}
         severity: notify
-        team: {{ include "providerTeam" . }}
+        team: octopus
         topic: infrastructure
     - alert: MachineAllocatedFileDescriptorsTooHigh
       annotations:
@@ -129,7 +129,7 @@ spec:
         area: kaas
         cancel_if_outside_working_hours: {{ include "workingHoursOnly" . }}
         severity: notify
-        team: {{ include "providerTeam" . }}
+        team: octopus
         topic: infrastructure
     - alert: WorkloadClusterMasterMemoryUsageTooHigh
       annotations:
@@ -169,5 +169,5 @@ spec:
         cancel_if_kube_state_metrics_down: "true"
         cancel_if_outside_working_hours: "true"
         severity: page
-        team: {{ include "providerTeam" . }}
+        team: octopus
         topic: kubernetes

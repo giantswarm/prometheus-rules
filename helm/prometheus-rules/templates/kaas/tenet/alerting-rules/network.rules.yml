@@ -21,7 +21,7 @@ spec:
         cancel_if_outside_working_hours: {{ include "workingHoursOnly" . }}
         cancel_if_cluster_has_no_workers: "true"
         severity: page
-        team: {{ include "providerTeam" . }}
+        team: octopus
         topic: network
     - alert: HighNumberOfAllocatedSockets
       annotations:
@@ -34,7 +34,7 @@ spec:
         area: kaas
         cancel_if_outside_working_hours: "true"
         severity: notify
-        team: {{ include "providerTeam" . }}
+        team: octopus
         topic: network
     - alert: HighNumberOfOrphanedSockets
       annotations:
@@ -47,7 +47,7 @@ spec:
         area: kaas
         cancel_if_outside_working_hours: "true"
         severity: page
-        team: {{ include "providerTeam" . }}
+        team: octopus
         topic: network
     - alert: NetworkCheckErrorRateTooHigh
       annotations:
@@ -58,7 +58,7 @@ spec:
         area: kaas
         cancel_if_outside_working_hours: {{ include "workingHoursOnly" . }}
         severity: notify
-        team: {{ include "providerTeam" . }}
+        team: octopus
         topic: network
     - alert: Network95thPercentileLatencyTooHigh
       annotations:
@@ -69,7 +69,7 @@ spec:
         area: kaas
         cancel_if_outside_working_hours: {{ include "workingHoursOnly" . }}
         severity: notify
-        team: {{ include "providerTeam" . }}
+        team: octopus
         topic: network
     - alert: SYNRetransmissionRateTooHigh
       annotations:
@@ -80,5 +80,5 @@ spec:
         area: kaas
         cancel_if_outside_working_hours: {{ include "workingHoursOnly" . }}
         severity: notify
-        team: {{ include "providerTeam" . }}
+        team: octopus
         topic: network

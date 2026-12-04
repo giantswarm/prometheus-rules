@@ -34,7 +34,7 @@ tests:
               installation: testinst
               namespace: oncall-scheduler
               severity: page
-              team: phoenix
+              team: octopus
               topic: oncall
             exp_annotations:
               description: "The last run of CronJob oncall-scheduler/scheduler-0 did not succeed."
@@ -67,7 +67,7 @@ tests:
               installation: testinst
               namespace: oncall-scheduler
               severity: page
-              team: phoenix
+              team: octopus
               topic: oncall
             exp_annotations:
               description: "The last run of CronJob oncall-scheduler/scheduler-1 did not succeed."
@@ -119,7 +119,7 @@ tests:
               pipeline: testing
               provider: capa
               severity: page
-              team: phoenix
+              team: octopus
               topic: oncall
             exp_annotations:
               description: "The last run of CronJob oncall-scheduler/scheduler-2 did not succeed."

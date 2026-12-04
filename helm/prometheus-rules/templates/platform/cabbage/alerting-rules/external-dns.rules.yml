@@ -20,7 +20,7 @@ spec:
         area: platform
         cancel_if_outside_working_hours: {{ include "workingHoursOnly" . }}
         severity: page
-        team: cabbage
+        team: octopus
         topic: external-dns
     - alert: ExternalDNSCantAccessSource
       annotations:
@@ -32,7 +32,7 @@ spec:
         area: platform
         cancel_if_outside_working_hours: {{ include "workingHoursOnly" . }}
         severity: page
-        team: cabbage
+        team: octopus
         topic: external-dns
     - alert: ExternalDNSDown
       annotations:
@@ -45,5 +45,5 @@ spec:
         cancel_if_outside_working_hours: "true"
         cancel_if_kubelet_down: "true"
         severity: page
-        team: cabbage
+        team: octopus
         topic: external-dns

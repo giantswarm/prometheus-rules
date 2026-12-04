@@ -83,7 +83,7 @@ tests:
           - exp_labels:
               area: platform
               severity: page
-              team: cabbage
+              team: octopus
               topic: ingress
               cancel_if_outside_working_hours: "false"
               cancel_if_kubelet_down: "true"
@@ -100,7 +100,7 @@ tests:
           - exp_labels:
               area: platform
               severity: page
-              team: cabbage
+              team: octopus
               topic: ingress
               cancel_if_outside_working_hours: "false"
               cancel_if_kubelet_down: "true"
@@ -117,7 +117,7 @@ tests:
           - exp_labels:
               area: platform
               severity: page
-              team: cabbage
+              team: octopus
               topic: ingress
               cancel_if_outside_working_hours: "false"
               cancel_if_kubelet_down: "true"
@@ -155,7 +155,7 @@ tests:
           - exp_labels:
               area: platform
               severity: page
-              team: cabbage
+              team: octopus
               topic: ingress
               cancel_if_outside_working_hours: "false"
               cancel_if_kubelet_down: "true"
@@ -172,7 +172,7 @@ tests:
           - exp_labels:
               area: platform
               severity: page
-              team: cabbage
+              team: octopus
               topic: ingress
               cancel_if_outside_working_hours: "false"
               cancel_if_kubelet_down: "true"
@@ -207,7 +207,7 @@ tests:
           - exp_labels:
               area: platform
               severity: page
-              team: cabbage
+              team: octopus
               topic: ingress
               cancel_if_outside_working_hours: "false"
               cancel_if_kubelet_down: "true"

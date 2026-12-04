@@ -22,7 +22,7 @@ tests:
               area: kaas
               cancel_if_outside_working_hours: "false"
               severity: notify
-              team: phoenix
+              team: octopus
               topic: managementcluster
               phase: Provisioned
               exported_namespace: org-31f75bf9
@@ -38,7 +38,7 @@ tests:
               area: kaas
               cancel_if_outside_working_hours: "false"
               severity: notify
-              team: phoenix
+              team: octopus
               topic: managementcluster
               installation: puppy
               method: recordSets.CreateOrUpdate

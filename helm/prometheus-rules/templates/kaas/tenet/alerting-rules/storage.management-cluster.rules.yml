@@ -20,7 +20,7 @@ spec:
         area: kaas
         cancel_if_outside_working_hours: "true"
         severity: notify
-        team: tenet
+        team: octopus
         topic: storage
     - alert: ContainerdVolumeSpaceTooLow
       annotations:
@@ -34,7 +34,7 @@ spec:
         area: kaas
         cancel_if_outside_working_hours: "true"
         severity: notify
-        team: tenet
+        team: octopus
         topic: storage
     - alert: EtcdVolumeSpaceTooLow
       annotations:
@@ -46,7 +46,7 @@ spec:
         area: kaas
         cancel_if_outside_working_hours: {{ include "workingHoursOnly" . }}
         severity: page
-        team: tenet
+        team: octopus
         topic: storage
     - alert: KubeletVolumeSpaceTooLow
       annotations:
@@ -63,7 +63,7 @@ spec:
         area: kaas
         cancel_if_outside_working_hours: "true"
         severity: notify
-        team: tenet
+        team: octopus
         topic: storage
     - alert: LogVolumeSpaceTooLow
       annotations:
@@ -77,7 +77,7 @@ spec:
         area: kaas
         cancel_if_outside_working_hours: "true"
         severity: notify
-        team: tenet
+        team: octopus
         topic: storage
     - alert: RootVolumeSpaceTooLow
       annotations:
@@ -89,7 +89,7 @@ spec:
         area: kaas
         cancel_if_outside_working_hours: "true"
         severity: notify
-        team: tenet
+        team: octopus
         topic: storage
     - alert: PersistentVolumeSpaceTooLow
       annotations:
@@ -129,5 +129,5 @@ spec:
         cancel_if_kube_state_metrics_down: "true"
         cancel_if_outside_working_hours: "true"
         severity: notify
-        team: tenet
+        team: octopus
         topic: storage

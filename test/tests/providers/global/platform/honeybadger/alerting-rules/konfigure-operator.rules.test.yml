@@ -22,7 +22,7 @@ tests:
               installation: "exampleinstallation"
               namespace: "giantswarm"
               severity: "page"
-              team: "honeybadger"
+              team: octopus
               topic: "managementcluster"
             exp_annotations:
               description: "Konfigure Operator deployment giantswarm/konfigure-operator is not satisfied."
@@ -52,7 +52,7 @@ tests:
               resource_name: "test"
               resource_namespace: "giantswarm"
               severity: "page"
-              team: "honeybadger"
+              team: octopus
               topic: "releng"
             exp_annotations:
               description: "ManagementClusterConfiguration test in ns giantswarm on example is stuck in Failed state."
@@ -78,7 +78,7 @@ tests:
               resource_name: "test"
               resource_namespace: "customer-ns"
               severity: "page"
-              team: "honeybadger"
+              team: octopus
               topic: "releng"
             exp_annotations:
               description: "Konfiguration test in ns customer-ns on example is stuck in Failed state."

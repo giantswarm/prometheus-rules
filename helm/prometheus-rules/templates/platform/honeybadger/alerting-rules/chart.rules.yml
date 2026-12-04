@@ -25,7 +25,7 @@ spec:
         cancel_if_outside_working_hours: {{ include "workingHoursOnly" . }}
         cancel_if_monitoring_agent_down: "true"
         severity: notify
-        team: honeybadger
+        team: octopus
         topic: releng
     - alert: ChartOrphanConfigMap
       annotations:
@@ -37,5 +37,5 @@ spec:
         area: platform
         cancel_if_outside_working_hours: {{ include "workingHoursOnly" . }}
         severity: notify
-        team: honeybadger
+        team: octopus
         topic: releng

@@ -30,10 +30,6 @@ application.giantswarm.io/prometheus-rule-kind: loki
 observability.giantswarm.io/tenant: giantswarm
 {{- end -}}
 
-{{- define "providerTeam" -}}
-'{{`{{ if or (eq .Labels.provider "cloud-director") (eq .Labels.provider "vsphere") (eq .Labels.provider "proxmox")  }}rocket{{ else }}phoenix{{ end }}`}}'
-{{- end -}}
-
 {{- define "workingHoursOnly" -}}
 {{- if eq .Values.managementCluster.pipeline "stable-testing" -}}
 "true"

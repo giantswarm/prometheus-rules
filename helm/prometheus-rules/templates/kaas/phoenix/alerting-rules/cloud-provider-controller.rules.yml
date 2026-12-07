@@ -34,7 +34,7 @@ spec:
         cancel_if_kube_state_metrics_down: "true"
         cancel_if_monitoring_agent_down: "true"
         severity: page
-        team: {{ include "providerTeam" . }}
+        team: octopus
         topic: managementcluster
         namespace: |-
           {{`{{ $labels.exported_namespace }}`}}

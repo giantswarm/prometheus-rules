@@ -54,7 +54,7 @@ tests:
               pipeline: "stable"
               provider: "$provider"
               severity: "page"
-              team: "cabbage"
+              team: octopus
               topic: "network"
       - alertname: ClusterInternetEgressTargetUnreachable
         eval_time: 10m
@@ -102,7 +102,7 @@ tests:
               pipeline: "stable"
               provider: "$provider"
               severity: "page"
-              team: "cabbage"
+              team: octopus
               topic: "network"
       - alertname: ClusterInternetEgressTargetUnreachable
         eval_time: 30m
@@ -264,7 +264,7 @@ tests:
               pipeline: "stable"
               provider: "$provider"
               severity: "page"
-              team: "cabbage"
+              team: octopus
               topic: "network"
       - alertname: ClusterInternetEgressTargetUnreachable
         eval_time: 30m
@@ -323,7 +323,7 @@ tests:
               provider: "$provider"
               severity: "notify"
               target: "egress-github"
-              team: "cabbage"
+              team: octopus
               topic: "network"
 
   # An allowlist-style firewall change blocks one third-party domain on every node while the others stay
@@ -378,7 +378,7 @@ tests:
               provider: "$provider"
               severity: "notify"
               target: "egress-grafana"
-              team: "cabbage"
+              team: octopus
               topic: "network"
 
   # The Giant Swarm registry is blocked while the other targets stay reachable - the shape of
@@ -454,7 +454,7 @@ tests:
               pipeline: "stable"
               provider: "$provider"
               severity: "page"
-              team: "cabbage"
+              team: octopus
               topic: "network"
       - alertname: ClusterInternetEgressTargetUnreachable
         eval_time: 30m
@@ -508,7 +508,7 @@ tests:
               pipeline: "stable"
               provider: "$provider"
               severity: "page"
-              team: "cabbage"
+              team: octopus
               topic: "network"
       - alertname: ClusterInternetEgressTargetUnreachable
         eval_time: 30m
@@ -590,7 +590,7 @@ tests:
               provider: "$provider"
               severity: "notify"
               target: "egress-github"
-              team: "cabbage"
+              team: octopus
               topic: "network"
           - exp_annotations:
               description: "25% of nodes on myinstall/myinstall cannot reach egress-grafana. Either the destination itself is down, or a firewall or proxy blocks this domain."
@@ -609,7 +609,7 @@ tests:
               provider: "$provider"
               severity: "notify"
               target: "egress-grafana"
-              team: "cabbage"
+              team: octopus
               topic: "network"
 
   # Single-node background noise on the registry must stay quiet, even though it pages on its own.
@@ -680,7 +680,7 @@ tests:
               pipeline: "stable"
               provider: "$provider"
               severity: "page"
-              team: "cabbage"
+              team: octopus
               topic: "network"
       - alertname: ClusterInternetEgressTargetUnreachable
         eval_time: 30m
@@ -714,7 +714,7 @@ tests:
               pipeline: "stable"
               provider: "$provider"
               severity: "page"
-              team: "cabbage"
+              team: octopus
               topic: "network"
 
   # Series without a cluster_type label still page, with the plain description and no template error.
@@ -743,7 +743,7 @@ tests:
               pipeline: "stable"
               provider: "$provider"
               severity: "page"
-              team: "cabbage"
+              team: octopus
               topic: "network"
 
   # A proxy or customer firewall with a domain allowlist blocks www.giantswarm.io on every node, while the
@@ -820,7 +820,7 @@ tests:
               pipeline: "stable"
               provider: "$provider"
               severity: "page"
-              team: "cabbage"
+              team: octopus
               topic: "network"
       - alertname: ClusterInternetEgressTargetUnreachable
         eval_time: 30m

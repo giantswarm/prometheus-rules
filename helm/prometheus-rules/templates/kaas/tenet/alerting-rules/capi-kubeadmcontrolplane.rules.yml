@@ -26,7 +26,7 @@ spec:
             cancel_if_monitoring_agent_down: "true"
             cancel_if_outside_working_hours: "true"
             severity: notify
-            team: {{ include "providerTeam" . }}
+            team: octopus
             topic: managementcluster
           annotations:
             description: |-
@@ -51,7 +51,7 @@ spec:
             cancel_if_monitoring_agent_down: "true"
             cancel_if_outside_working_hours: "true"
             severity: notify
-            team: {{ include "providerTeam" . }}
+            team: octopus
             topic: managementcluster
           annotations:
             description: |-

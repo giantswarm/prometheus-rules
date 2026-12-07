@@ -21,7 +21,7 @@ spec:
         cancel_if_kube_state_metrics_down: "true"
         cancel_if_outside_working_hours: {{ include "workingHoursOnly" . }}
         severity: page
-        team: cabbage
+        team: octopus
         topic: envoy-gateway
     - alert: EnvoyProxyDeploymentNotSatisfied
       annotations:
@@ -33,7 +33,7 @@ spec:
         area: platform
         cancel_if_outside_working_hours: {{ include "workingHoursOnly" . }}
         severity: page
-        team: cabbage
+        team: octopus
         topic: envoy-gateway
     # - alert: EnvoyHighDownstreamHTTP5xxErrorRate
     #   annotations:
@@ -99,7 +99,7 @@ spec:
         area: platform
         cancel_if_outside_working_hours: "true"
         severity: page
-        team: cabbage
+        team: octopus
         topic: envoy-gateway
     - alert: EnvoyClusterCircuitBreakerTripped
       annotations:
@@ -118,7 +118,7 @@ spec:
         area: platform
         cancel_if_outside_working_hours: "true"
         severity: page
-        team: cabbage
+        team: octopus
         topic: envoy-gateway
     - alert: EnvoyClusterConnectionCircuitBreakerTripped
       annotations:
@@ -132,7 +132,7 @@ spec:
         area: platform
         cancel_if_outside_working_hours: "true"
         severity: notify
-        team: cabbage
+        team: octopus
         topic: envoy-gateway
     - alert: EnvoyControllerNotReconcilingGateway
       annotations:
@@ -166,7 +166,7 @@ spec:
         area: platform
         cancel_if_outside_working_hours: "true"
         severity: page
-        team: cabbage
+        team: octopus
         topic: envoy-gateway
     - alert: EnvoyProxySDSInitFetchTimeout
       annotations:
@@ -204,7 +204,7 @@ spec:
         area: platform
         cancel_if_outside_working_hours: "false"
         severity: page
-        team: cabbage
+        team: octopus
         topic: envoy-gateway
     - alert: EnvoyProxyOAuth2SecretInitFetchTimeout
       annotations:
@@ -231,7 +231,7 @@ spec:
         area: platform
         cancel_if_outside_working_hours: "true"
         severity: notify
-        team: cabbage
+        team: octopus
         topic: envoy-gateway
     - alert: EnvoyProxyListenersStuckWarming
       annotations:
@@ -243,7 +243,7 @@ spec:
         area: platform
         cancel_if_outside_working_hours: "true"
         severity: notify
-        team: cabbage
+        team: octopus
         topic: envoy-gateway
     - alert: EnvoyGatewayConfigUpdateRateTooHigh
       annotations:
@@ -269,7 +269,7 @@ spec:
         area: platform
         cancel_if_outside_working_hours: "true"
         severity: notify
-        team: cabbage
+        team: octopus
         topic: envoy-gateway
     - alert: EnvoyProxyConfigUpdateRejected
       annotations:
@@ -303,7 +303,7 @@ spec:
         area: platform
         cancel_if_outside_working_hours: "true"
         severity: notify
-        team: cabbage
+        team: octopus
         topic: envoy-gateway
     - alert: EnvoyProxyConfigUpdateRejectedRepeatedly
       annotations:
@@ -324,7 +324,7 @@ spec:
         area: platform
         cancel_if_outside_working_hours: "true"
         severity: page
-        team: cabbage
+        team: octopus
         topic: envoy-gateway
     - alert: EnvoyProxyCrashed
       annotations:
@@ -345,5 +345,5 @@ spec:
         cancel_if_kube_state_metrics_down: "true"
         cancel_if_outside_working_hours: "true"
         severity: notify
-        team: cabbage
+        team: octopus
         topic: envoy-gateway

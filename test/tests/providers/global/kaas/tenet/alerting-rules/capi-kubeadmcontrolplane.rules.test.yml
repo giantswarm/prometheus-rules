@@ -31,7 +31,7 @@ tests:
               cluster_id: failing
               provider: capa
               severity: notify
-              team: phoenix
+              team: octopus
               topic: managementcluster
               name: failing-72jzy
               exported_namespace: giantswarm
@@ -49,7 +49,7 @@ tests:
               cancel_if_outside_working_hours: "true"
               provider: capa
               severity: notify
-              team: phoenix
+              team: octopus
               topic: managementcluster
               cluster_id: grumpy
               name: grumpy-72r5c

@@ -21,7 +21,7 @@ spec:
         cancel_if_kube_state_metrics_down: "true"
         cancel_if_outside_working_hours: {{ include "workingHoursOnly" . }}
         severity: page
-        team: {{ include "providerTeam" . }}
+        team: octopus
         topic: managementcluster
     - alert: ManagementClusterMissingNodes
       annotations:
@@ -32,7 +32,7 @@ spec:
         area: kaas
         cancel_if_kube_state_metrics_down: "true"
         severity: notify
-        team: {{ include "providerTeam" . }}
+        team: octopus
         topic: managementcluster
     - alert: ManagementClusterCPUUsageTooHigh
       annotations:
@@ -44,7 +44,7 @@ spec:
         area: kaas
         cancel_if_outside_working_hours: "true"
         severity: page
-        team: {{ include "providerTeam" . }}
+        team: octopus
         topic: managementcluster
     - alert: ManagementClusterMemoryUsageTooHigh
       annotations:
@@ -56,7 +56,7 @@ spec:
         area: kaas
         cancel_if_outside_working_hours: "true"
         severity: page
-        team: {{ include "providerTeam" . }}
+        team: octopus
         topic: managementcluster
     - alert: ManagementClusterPodLimitAlmostReached
       annotations:
@@ -68,7 +68,7 @@ spec:
         cancel_if_kube_state_metrics_down: "true"
         cancel_if_outside_working_hours: {{ include "workingHoursOnly" . }}
         severity: notify
-        team: {{ include "providerTeam" . }}
+        team: octopus
         topic: managementcluster
     - alert: ManagementClusterContainerIsRestartingTooFrequently
       # Prometheus and phoenix containers are excluded
@@ -82,5 +82,5 @@ spec:
         cancel_if_kube_state_metrics_down: "true"
         cancel_if_outside_working_hours: {{ include "workingHoursOnly" . }}
         severity: notify
-        team: rocket
+        team: octopus
         topic: kubernetes

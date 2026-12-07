@@ -38,5 +38,5 @@ spec:
         cancel_if_outside_working_hours: "true"
         inhibit_cluster_broken: "true"
         severity: page
-        team: {{ include "providerTeam" . }}
+        team: octopus
         topic: workloadcluster

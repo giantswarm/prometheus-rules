@@ -23,7 +23,7 @@ tests:
               exported_namespace: giantswarm
               provider: capa
               severity: page
-              team: phoenix
+              team: octopus
               topic: security
             exp_annotations:
               description: 'Cannot renew Certificate for Secret giantswarm/capa-serving-cert on testinst because it is missing.'

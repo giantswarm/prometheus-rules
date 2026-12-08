@@ -27,7 +27,7 @@ tests:
               pipeline: stable
               provider: capa
               severity: notify
-              team: tenet
+              team: octopus
               topic: kubernetes
               user: "system:serviceaccount:kube-system:foo"
             exp_annotations:
@@ -60,7 +60,7 @@ tests:
               pipeline: stable
               provider: capa
               severity: notify
-              team: tenet
+              team: octopus
               topic: kubernetes
               user: "system:serviceaccount:default:evil-workload"
             exp_annotations:

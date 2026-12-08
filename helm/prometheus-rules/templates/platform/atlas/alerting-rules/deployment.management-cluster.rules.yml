@@ -34,7 +34,7 @@ spec:
         cancel_if_kube_state_metrics_down: "true"
         cancel_if_outside_working_hours: {{ include "workingHoursOnly" . }}
         severity: page
-        team: honeybadger
+        team: octopus
         topic: managementcluster
     - alert: DeploymentNotSatisfiedChinaHoneybadger
       annotations:
@@ -47,7 +47,7 @@ spec:
         cancel_if_kube_state_metrics_down: "true"
         cancel_if_outside_working_hours: {{ include "workingHoursOnly" . }}
         severity: page
-        team: honeybadger
+        team: octopus
         topic: managementcluster
     - alert: DeploymentNotSatisfiedKaas
       annotations:
@@ -60,7 +60,7 @@ spec:
         cancel_if_kube_state_metrics_down: "true"
         cancel_if_outside_working_hours: {{ include "workingHoursOnly" . }}
         severity: page
-        team: {{ include "providerTeam" . }}
+        team: octopus
         topic: managementcluster
     - alert: DeploymentNotSatisfiedChinaKaas
       annotations:
@@ -73,7 +73,7 @@ spec:
         cancel_if_kube_state_metrics_down: "true"
         cancel_if_outside_working_hours: {{ include "workingHoursOnly" . }}
         severity: page
-        team: phoenix
+        team: octopus
         topic: managementcluster
     - alert: DeploymentNotSatisfiedCabbage
       annotations:
@@ -86,7 +86,7 @@ spec:
         cancel_if_kube_state_metrics_down: "true"
         cancel_if_outside_working_hours: {{ include "workingHoursOnly" . }}
         severity: page
-        team: cabbage
+        team: octopus
         topic: managementcluster
     - alert: DeploymentNotSatisfiedChinaCabbage
       annotations:
@@ -99,7 +99,7 @@ spec:
         cancel_if_kube_state_metrics_down: "true"
         cancel_if_outside_working_hours: {{ include "workingHoursOnly" . }}
         severity: page
-        team: cabbage
+        team: octopus
         topic: managementcluster
     - alert: DeploymentNotSatisfiedShield
       annotations:

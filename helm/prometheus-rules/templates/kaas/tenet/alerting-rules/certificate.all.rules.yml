@@ -20,7 +20,7 @@ spec:
         area: kaas
         cancel_if_outside_working_hours: "true"
         severity: page
-        team: phoenix
+        team: octopus
         topic: cert-manager
     - alert: KyvernoCertificateSecretWillExpireInLessThanTwoDays
       annotations:
@@ -42,7 +42,7 @@ spec:
         area: kaas
         cancel_if_outside_working_hours: "true"
         severity: page
-        team: {{ include "providerTeam" . }}
+        team: octopus
         topic: cert-manager
     - alert: GiantswarmManagedCertificateCRWillExpireInLessThanTwoWeeks
       annotations:
@@ -53,7 +53,7 @@ spec:
         area: kaas
         cancel_if_outside_working_hours: "true"
         severity: page
-        team: {{ include "providerTeam" . }}
+        team: octopus
         topic: cert-manager
     - alert: CustomerManagedCertificateCRWillExpireInLessThanTwoWeeks
       annotations:

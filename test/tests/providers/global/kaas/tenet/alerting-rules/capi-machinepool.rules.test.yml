@@ -23,7 +23,7 @@ tests:
               provider: capa
               severity: page
               phase: Failed
-              team: phoenix
+              team: octopus
               topic: managementcluster
               cluster_id: clippaxy
               name: clippaxy-def00
@@ -42,7 +42,7 @@ tests:
               cancel_if_outside_working_hours: "true"
               provider: capa
               severity: notify
-              team: phoenix
+              team: octopus
               topic: managementcluster
               cluster_id: grumpy
               name: grumpy-72r5c

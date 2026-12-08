@@ -21,7 +21,7 @@ spec:
         cancel_if_outside_working_hours: {{ include "workingHoursOnly" . }}
         cancel_if_cluster_has_no_workers: "true"
         severity: page
-        team: cabbage
+        team: octopus
         topic: network
     - alert: DNSCheckErrorRateTooHigh
       annotations:
@@ -34,5 +34,5 @@ spec:
         cancel_if_outside_working_hours: {{ include "workingHoursOnly" . }}
         cancel_if_cluster_has_no_workers: "true"
         severity: page
-        team: cabbage
+        team: octopus
         topic: network

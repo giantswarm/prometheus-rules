@@ -38,7 +38,7 @@ tests:
               name: "collection"
               ready: "False"
               severity: "page"
-              team: "honeybadger"
+              team: octopus
               topic: "releng"
             exp_annotations:
               description: "Flux Kustomization collection in ns flux-giantswarm on myinstall/myinstall is stuck in Failed state. Kustomizations named agents-* and public-agents-* (Agent Platform organizations) are excluded."
@@ -63,7 +63,7 @@ tests:
               name: "flux"
               severity: "page"
               suspended: "true"
-              team: "honeybadger"
+              team: octopus
               topic: "releng"
             exp_annotations:
               description: "Flux Kustomization flux in ns flux-giantswarm on test has been suspended for 24h."
@@ -99,7 +99,7 @@ tests:
               provider: "$provider"
               ready: "False"
               severity: "page"
-              team: "honeybadger"
+              team: octopus
               topic: "releng"
             exp_annotations:
               description: "Flux GitRepository giantswarm-config in ns flux-giantswarm on myinstall/myinstall is stuck in Failed state."
@@ -136,7 +136,7 @@ tests:
               provider: "$provider"
               ready: "False"
               severity: "page"
-              team: "honeybadger"
+              team: octopus
               topic: "releng"
             exp_annotations:
               description: "Flux OCIRepository appcatalog in ns giantswarm on myinstall/myinstall is stuck in Failed state."
@@ -195,7 +195,7 @@ tests:
               pipeline: "stable"
               provider: "$provider"
               severity: "page"
-              team: "honeybadger"
+              team: octopus
               topic: "releng"
             exp_annotations:
               description: "Flux is not reconciling on myinstall: no reconcile metrics from source-controller."
@@ -248,7 +248,7 @@ tests:
               pipeline: "stable"
               provider: "$provider"
               severity: "page"
-              team: "honeybadger"
+              team: octopus
               topic: "releng"
             exp_annotations: &flux-giantswarm-helmrelease-failed-annotations
               description: "Flux HelmRelease kyverno in ns flux-giantswarm on myinstall/myinstall is stuck in Failed state."

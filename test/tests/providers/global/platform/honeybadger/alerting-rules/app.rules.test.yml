@@ -89,7 +89,7 @@ tests:
               service_priority: highest
               severity: notify
               status: deployed
-              team: honeybadger
+              team: octopus
               topic: releng
               upgrade_available: "false"
               version: 1.2.1

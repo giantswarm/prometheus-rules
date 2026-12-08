@@ -140,7 +140,7 @@ spec:
         cancel_if_metrics_broken: "true"
         cancel_if_monitoring_agent_down: "true"
         severity: page
-        team: cabbage
+        team: octopus
         topic: network
     - alert: ClusterInternetEgressTargetUnreachable
       annotations:
@@ -183,5 +183,5 @@ spec:
         cancel_if_metrics_broken: "true"
         cancel_if_monitoring_agent_down: "true"
         severity: notify
-        team: cabbage
+        team: octopus
         topic: network

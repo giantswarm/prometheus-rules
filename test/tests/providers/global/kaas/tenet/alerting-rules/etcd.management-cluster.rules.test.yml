@@ -38,7 +38,7 @@ tests:
               area: kaas
               cancel_if_outside_working_hours: "false"
               severity: notify
-              team: tenet
+              team: octopus
               topic: etcd
               cluster_id: alpha
               installation: myinst
@@ -75,7 +75,7 @@ tests:
               area: kaas
               cancel_if_outside_working_hours: "false"
               severity: notify
-              team: tenet
+              team: octopus
               topic: etcd
               cluster_id: slow
               cluster_type: management_cluster
@@ -112,7 +112,7 @@ tests:
               area: kaas
               cancel_if_outside_working_hours: "false"
               severity: notify
-              team: tenet
+              team: octopus
               topic: etcd
               cluster_id: slow
               cluster_type: management_cluster
@@ -146,7 +146,7 @@ tests:
               area: kaas
               cancel_if_outside_working_hours: "false"
               severity: page
-              team: tenet
+              team: octopus
               topic: etcd
               cluster_id: full
               cluster_type: management_cluster
@@ -165,7 +165,7 @@ tests:
               area: kaas
               cancel_if_outside_working_hours: "false"
               severity: page
-              team: tenet
+              team: octopus
               topic: etcd
               cluster_id: full
               cluster_type: management_cluster
@@ -180,7 +180,7 @@ tests:
               area: kaas
               cancel_if_outside_working_hours: "false"
               severity: page
-              team: tenet
+              team: octopus
               topic: etcd
               cluster_id: large
               cluster_type: management_cluster
@@ -221,7 +221,7 @@ tests:
               area: kaas
               cancel_if_outside_working_hours: "true"
               severity: notify
-              team: tenet
+              team: octopus
               topic: etcd
               cluster_id: growing
               cluster_type: management_cluster
@@ -268,7 +268,7 @@ tests:
               area: kaas
               cancel_if_outside_working_hours: "true"
               severity: notify
-              team: tenet
+              team: octopus
               topic: etcd
               cluster_id: fragmented
               cluster_type: management_cluster

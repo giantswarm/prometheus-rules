@@ -20,7 +20,7 @@ spec:
             cancel_if_monitoring_agent_down: "true"
             cancel_if_outside_working_hours: "true"
             severity: page
-            team: {{ include "providerTeam" . }}
+            team: octopus
             topic: karpenter
         - alert: KarpenterProvisionerAlmostFull
           annotations:
@@ -34,7 +34,7 @@ spec:
             cancel_if_monitoring_agent_down: "true"
             cancel_if_outside_working_hours: "true"
             severity: page
-            team: {{ include "providerTeam" . }}
+            team: octopus
             topic: karpenter
         - alert: KarpenterCloudproviderErrors
           annotations:
@@ -48,7 +48,7 @@ spec:
             cancel_if_monitoring_agent_down: "true"
             cancel_if_outside_working_hours: "true"
             severity: page
-            team: {{ include "providerTeam" . }}
+            team: octopus
             topic: karpenter
         - alert: KarpenterUnregisteredNodes
           annotations:
@@ -63,5 +63,5 @@ spec:
             cancel_if_monitoring_agent_down: "true"
             cancel_if_outside_working_hours: "true"
             severity: page
-            team: {{ include "providerTeam" . }}
+            team: octopus
             topic: karpenter

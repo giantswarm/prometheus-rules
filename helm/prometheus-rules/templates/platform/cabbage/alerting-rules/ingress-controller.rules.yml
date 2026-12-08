@@ -20,7 +20,7 @@ spec:
         area: platform
         cancel_if_outside_working_hours: {{ include "workingHoursOnly" . }}
         severity: page
-        team: cabbage
+        team: octopus
         topic: ingress
     - alert: IngressControllerMemoryUsageTooHigh
       annotations:
@@ -32,7 +32,7 @@ spec:
         area: platform
         cancel_if_outside_working_hours: {{ include "workingHoursOnly" . }}
         severity: notify
-        team: cabbage
+        team: octopus
         topic: ingress
     - alert: IngressControllerReplicaSetNumberTooHigh
       annotations:
@@ -45,7 +45,7 @@ spec:
         cancel_if_kube_state_metrics_down: "true"
         cancel_if_outside_working_hours: {{ include "workingHoursOnly" . }}
         severity: notify
-        team: cabbage
+        team: octopus
         topic: ingress
     - alert: IngressControllerServiceHasNoEndpoints
       annotations:
@@ -58,7 +58,7 @@ spec:
         cancel_if_kube_state_metrics_down: "true"
         cancel_if_outside_working_hours: {{ include "workingHoursOnly" . }}
         severity: page
-        team: cabbage
+        team: octopus
         topic: ingress
     - alert: IngressControllerConfigReloadRateTooHigh
       annotations:
@@ -70,7 +70,7 @@ spec:
         area: platform
         cancel_if_outside_working_hours: {{ include "workingHoursOnly" . }}
         severity: page
-        team: cabbage
+        team: octopus
         topic: ingress
     - alert: IngressControllerDown
       annotations:
@@ -91,5 +91,5 @@ spec:
         cancel_if_outside_working_hours: {{ include "workingHoursOnly" . }}
         cancel_if_kubelet_down: "true"
         severity: page
-        team: cabbage
+        team: octopus
         topic: ingress

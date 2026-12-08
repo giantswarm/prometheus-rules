@@ -26,7 +26,7 @@ tests:
               cancel_if_outside_working_hours: "true"
               cluster_id: clippaxy
               severity: page
-              team: phoenix
+              team: octopus
               topic: managementcluster
               exported_namespace: giantswarm
               phase: Pending
@@ -46,7 +46,7 @@ tests:
               cluster_id: grumpy
               provider: capa
               severity: notify
-              team: phoenix
+              team: octopus
               topic: managementcluster
               exported_namespace: giantswarm
               status: "False"
@@ -66,7 +66,7 @@ tests:
               cluster_id: grumpy
               provider: capa
               severity: notify
-              team: phoenix
+              team: octopus
               topic: managementcluster
               exported_namespace: giantswarm
               paused_value: "true"
@@ -139,7 +139,7 @@ tests:
               cluster_id: oopsie
               namespace: giantswarm
               severity: page
-              team: phoenix
+              team: octopus
               topic: managementcluster
             exp_annotations:
               description: "Cluster 'giantswarm/oopsie' has one or more non-ready control plane nodes. Failing cluster upgrade/node-roll?"

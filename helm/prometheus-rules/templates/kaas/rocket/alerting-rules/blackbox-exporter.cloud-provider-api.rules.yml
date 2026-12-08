@@ -21,6 +21,6 @@ spec:
       labels:
         area: kaas
         severity: page
-        team: rocket
+        team: octopus
         topic: network
         cancel_if_outside_working_hours: {{ include "workingHoursOnly" . }}

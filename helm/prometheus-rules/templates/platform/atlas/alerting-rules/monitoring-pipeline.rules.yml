@@ -9,38 +9,39 @@ spec:
   groups:
   - name: monitoring-pipeline
     rules:
-    # A cluster whose monitoring agent is up must have `up` series for each control-plane job.
+    # A control-plane ServiceMonitor of kube-prometheus-stack that exists must give `up` series for its job.
     # JobScrapingFailure only sees targets that exist, so a job without any target stays silent.
-    # The `up` series of the monitoring agent is the anchor: no anchor means MonitoringAgentDown covers the cluster.
-    # Managed control planes (EKS, AKS) expose no kube-controller-manager or kube-scheduler to scrape.
-    # The 1h `for` covers a new cluster, where the control-plane targets can appear after the monitoring agent.
+    # ServiceMonitorNotScraped also fires when the monitoring agent drops the ServiceMonitor.
+    # This alert also fires when the ServiceMonitor is accepted but selects no target, for example a Service without endpoints.
+    # The kube_servicemonitor_info anchor skips clusters that do not run kube-prometheus-stack or disable a ServiceMonitor.
+    # kube-controller-manager and kube-scheduler are expected only on clusters with control-plane nodes.
+    # Managed and hosted control planes (EKS, AKS, GKE, Kamaji) have none, so they are skipped.
+    # The 1h `for` covers a new cluster, where the control-plane targets can appear after the ServiceMonitors.
     - alert: ControlPlaneJobNotScraped
       annotations:
         __dashboardUid__: alloy-metrics-targets
         dashboardQueryParams: '{{`orgId=1&var-cluster_id={{ $labels.cluster_id }}`}}'
-        description: '{{`Monitoring agent for cluster {{$labels.installation}}/{{$labels.cluster_id}} has no target for the control-plane job {{$labels.job}}.`}}'
+        description: '{{`Monitoring agent for cluster {{$labels.installation}}/{{$labels.cluster_id}} has no target for the control-plane job {{$labels.job}} of ServiceMonitor {{$labels.namespace}}/kube-prometheus-stack-{{$labels.job}}.`}}'
         summary: Monitoring agent has no target for a control-plane job.
-        runbook_url: '{{`https://intranet.giantswarm.io/docs/support-and-ops/runbooks/service-monitor-not-scraped/?INSTALLATION={{ $labels.installation }}&CLUSTER={{ $labels.cluster_id }}&SERVICEMONITOR=kube-prometheus-stack-{{ $labels.job }}`}}'
+        runbook_url: '{{`https://intranet.giantswarm.io/docs/support-and-ops/runbooks/service-monitor-not-scraped/?INSTALLATION={{ $labels.installation }}&CLUSTER={{ $labels.cluster_id }}&NAMESPACE={{ $labels.namespace }}&SERVICEMONITOR=kube-prometheus-stack-{{ $labels.job }}`}}'
       expr: |-
         (
-          label_replace(
-            group by (cluster_id, installation, pipeline, provider) (up{job="alloy-metrics"} == 1),
-            "job", "apiserver", "", ""
+          group by (cluster_id, installation, pipeline, provider, namespace, job) (
+            label_replace(
+              kube_servicemonitor_info{name=~"kube-prometheus-stack-(apiserver|kubelet)"},
+              "job", "$1", "name", "kube-prometheus-stack-(.+)"
+            )
           )
           or
-          label_replace(
-            group by (cluster_id, installation, pipeline, provider) (up{job="alloy-metrics"} == 1),
-            "job", "kubelet", "", ""
-          )
-          or
-          label_replace(
-            group by (cluster_id, installation, pipeline, provider) (up{job="alloy-metrics", provider!~"eks|aks"} == 1),
-            "job", "kube-controller-manager", "", ""
-          )
-          or
-          label_replace(
-            group by (cluster_id, installation, pipeline, provider) (up{job="alloy-metrics", provider!~"eks|aks"} == 1),
-            "job", "kube-scheduler", "", ""
+          (
+            group by (cluster_id, installation, pipeline, provider, namespace, job) (
+              label_replace(
+                kube_servicemonitor_info{name=~"kube-prometheus-stack-(kube-controller-manager|kube-scheduler)"},
+                "job", "$1", "name", "kube-prometheus-stack-(.+)"
+              )
+            )
+            and on (cluster_id, installation)
+            group by (cluster_id, installation) (kube_node_role{role=~"control-plane|master"})
           )
         )
         unless on (cluster_id, installation, job)
@@ -55,6 +56,7 @@ spec:
         topic: observability
         cancel_if_outside_working_hours: "true"
         cancel_if_monitoring_agent_down: "true"
+        cancel_if_kube_state_metrics_down: "true"
         cancel_if_cluster_control_plane_unhealthy: "true"
     - alert: MetricForwardingErrors
       annotations:

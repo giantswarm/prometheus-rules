@@ -34,55 +34,94 @@ spec:
         severity: page
         team: atlas
         topic: observability
+    # Fires only on a regression: every target of the job is down now and the job had an up target in the last 7 days.
+    # Jobs that are always down stay silent. The `aggregation:giantswarm:jobscrapingfailures` recording rule still reports them.
+    # See the monitoring-pipeline recording rules for the "had an up target" memory.
+    # The 6h `for` filters short outages during rollouts.
     - alert: JobScrapingFailure
       annotations:
         __dashboardUid__: servicemonitors-details
         dashboardQueryParams: "orgId=1"
-        description: '{{`Monitoring agents for cluster {{$labels.installation}}/{{$labels.cluster_id}} has failed to scrape all targets in {{$labels.job}} job.`}}'
-        summary: Monitoring agent failed to scrape all targets in a job.
+        description: '{{`Monitoring agent for cluster {{$labels.installation}}/{{$labels.cluster_id}} has failed to scrape all targets in job {{$labels.job}} for {{ $value | humanizeDuration }}. The job had an up target before.`}}'
+        summary: Monitoring agent failed to scrape all targets in a job that worked before.
         runbook_url: '{{`https://intranet.giantswarm.io/docs/support-and-ops/runbooks/job-scraping-failure/?INSTALLATION={{ $labels.installation }}&CLUSTER={{ $labels.cluster_id }}`}}'
       expr: |-
-        # This alert uses the same logic as the `aggregation:giantswarm:jobscrapingfailures` recording rule
         (
-          count(up == 0) by (job, installation, cluster_id, provider, pipeline)
-          /
-          count(up) by (job, installation, cluster_id, provider, pipeline)
-        ) >= 1
-      for: 1d
-      labels:
-        area: platform
-        severity: none
-        team: atlas
-        topic: observability
-        cancel_if_outside_working_hours: "true"
-    - alert: CriticalJobScrapingFailure
-      annotations:
-        __dashboardUid__: servicemonitors-details
-        dashboardQueryParams: "orgId=1"
-        description: '{{`Monitoring agents for cluster {{$labels.installation}}/{{$labels.cluster_id}} has failed to scrape all targets in {{$labels.job}} job.`}}'
-        summary: Monitoring agent failed to scrape all targets in a job.
-        runbook_url: '{{`https://intranet.giantswarm.io/docs/support-and-ops/runbooks/job-scraping-failure/?INSTALLATION={{ $labels.installation }}&CLUSTER={{ $labels.cluster_id }}`}}'
-      ## We ignore bastion hosts node exporters
-      expr: |-
+          time() - giantswarm:observability:monitoring:job_last_with_up_target:timestamp_seconds
+        )
+        and on (cluster_id, installation, pipeline, provider, job)
         (
-          count(
-            (
-              up{job=~".*(apiserver|kube-controller-manager|kube-scheduler|node-exporter|kube-state-metrics).*"}
-              or
-              up{job="kubelet", metrics_path="/metrics"}
-            ) == 0
-          ) by (job, installation, cluster_id, provider, pipeline)
-          /
-          count(
-            up{job=~".*(apiserver|kube-controller-manager|kube-scheduler|node-exporter|kube-state-metrics).*"}
-            or
-            up{job="kubelet", metrics_path="/metrics"}
-          ) by (job, installation, cluster_id, provider, pipeline)
-        ) >= 1
-      for: 3d
+          max by (cluster_id, installation, pipeline, provider, job) (up) == 0
+        )
+      for: 6h
       labels:
         area: platform
         severity: page
         team: atlas
         topic: observability
         cancel_if_outside_working_hours: "true"
+        cancel_if_monitoring_agent_down: "true"
+        cancel_if_cluster_has_no_workers: "true"
+        cancel_if_cluster_control_plane_unhealthy: "true"
+    # Fires only on a regression: a scrape pool of the monitoring agent has no target now and had targets in the last 7 days.
+    # Pools that are always empty stay silent.
+    # See the monitoring-pipeline recording rules for the "had targets" memory.
+    # The monitoring agent runs clustered: its instances split the targets of a pool, so the pool targets are summed across instances.
+    # `component_id!=""` keeps only the scrape pools of the monitoring agent.
+    # The monitoring agent can keep a stale scrape pool with 0 targets after its ServiceMonitor or PodMonitor is deleted.
+    # The join with kube_servicemonitor_info and kube_podmonitor_info keeps only pools whose monitor still exists.
+    # Without kube-state-metrics series the alert cannot fire. The memory does not depend on them.
+    # Pools that come from neither a ServiceMonitor nor a PodMonitor are not covered.
+    # The 1h `for` filters short drops to 0 during rollouts.
+    - alert: ScrapePoolLostAllTargets
+      annotations:
+        __dashboardUid__: alloy-metrics-targets
+        dashboardQueryParams: '{{`orgId=1&var-cluster_id={{ $labels.cluster_id }}`}}'
+        description: '{{`Monitoring agent for cluster {{$labels.installation}}/{{$labels.cluster_id}} has lost all targets of scrape pool {{$labels.scrape_job}}. The pool last had targets {{ $value | humanizeDuration }} ago.`}}'
+        summary: Monitoring agent scrape pool lost all its targets.
+        runbook_url: '{{`https://intranet.giantswarm.io/docs/support-and-ops/runbooks/service-monitor-not-scraped/?INSTALLATION={{ $labels.installation }}&CLUSTER={{ $labels.cluster_id }}`}}'
+      expr: |-
+        (
+          time() - giantswarm:observability:monitoring:scrape_pool_last_with_targets:timestamp_seconds
+        )
+        and on (cluster_id, installation, pipeline, provider, component_id, scrape_job)
+        (
+          (
+            sum by (cluster_id, installation, pipeline, provider, component_id, scrape_job, namespace, name) (
+              label_replace(
+                label_replace(
+                  prometheus_target_scrape_pool_targets{component_id!="", scrape_job=~"serviceMonitor/[^/]+/[^/]+/.*"},
+                  "namespace", "$1", "scrape_job", "serviceMonitor/([^/]+)/[^/]+/.*"
+                ),
+                "name", "$1", "scrape_job", "serviceMonitor/[^/]+/([^/]+)/.*"
+              )
+            ) == 0
+            and on (cluster_id, installation, namespace, name)
+            kube_servicemonitor_info
+          )
+          or
+          (
+            sum by (cluster_id, installation, pipeline, provider, component_id, scrape_job, namespace, name) (
+              label_replace(
+                label_replace(
+                  prometheus_target_scrape_pool_targets{component_id!="", scrape_job=~"podMonitor/[^/]+/[^/]+/.*"},
+                  "namespace", "$1", "scrape_job", "podMonitor/([^/]+)/[^/]+/.*"
+                ),
+                "name", "$1", "scrape_job", "podMonitor/[^/]+/([^/]+)/.*"
+              )
+            ) == 0
+            and on (cluster_id, installation, namespace, name)
+            kube_podmonitor_info
+          )
+        )
+      for: 1h
+      labels:
+        area: platform
+        severity: page
+        team: atlas
+        topic: observability
+        cancel_if_outside_working_hours: "true"
+        cancel_if_monitoring_agent_down: "true"
+        cancel_if_kube_state_metrics_down: "true"
+        cancel_if_cluster_has_no_workers: "true"
+        cancel_if_cluster_control_plane_unhealthy: "true"

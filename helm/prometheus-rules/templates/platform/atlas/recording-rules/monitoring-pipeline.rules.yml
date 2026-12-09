@@ -1,0 +1,40 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  labels:
+    {{- include "labels.common" . | nindent 4 }}
+  name: monitoring-pipeline.recording.rules
+  namespace: {{ .Values.namespace }}
+spec:
+  groups:
+  - name: monitoring-pipeline.recording
+    rules:
+    # These rules give ScrapePoolLostAllTargets and JobScrapingFailure a memory of "it worked before".
+    # Each rule records the last evaluation time at which the scrape pool had targets, or the job had an up target.
+    # When the pool or job has none, the rule carries its own previous value forward.
+    # The carried value is dropped 7 days after the pool or job last worked:
+    # the alerts stay active over a long weekend, resolve after 7 days, and the state of removed pools and jobs is cleaned up.
+    #
+    # The rules read their own output over 1h only. The read stays on recent data in the ingesters,
+    # unlike a multi-day range over the raw series, which hits the store-gateway on every evaluation.
+    # A ruler gap longer than 1h resets the memory: the alerts then miss a loss, they do not page wrongly.
+    # Pools and jobs that never had targets in the memory window get no series: the alerts stay silent for them.
+    #
+    # The monitoring agent runs clustered: its instances split the targets of a pool, so the pool targets are summed across instances.
+    # `component_id!=""` keeps only the scrape pools of the monitoring agent.
+    - expr: |-
+        (
+          sum by (cluster_id, installation, pipeline, provider, component_id, scrape_job) (
+            prometheus_target_scrape_pool_targets{component_id!=""}
+          ) > 0
+        ) * 0 + time()
+        or
+        last_over_time(giantswarm:observability:monitoring:scrape_pool_last_with_targets:timestamp_seconds[1h]) > time() - 7 * 86400
+      record: giantswarm:observability:monitoring:scrape_pool_last_with_targets:timestamp_seconds
+    - expr: |-
+        (
+          max by (cluster_id, installation, pipeline, provider, job) (up) > 0
+        ) * 0 + time()
+        or
+        last_over_time(giantswarm:observability:monitoring:job_last_with_up_target:timestamp_seconds[1h]) > time() - 7 * 86400
+      record: giantswarm:observability:monitoring:job_last_with_up_target:timestamp_seconds

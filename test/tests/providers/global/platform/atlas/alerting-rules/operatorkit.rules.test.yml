@@ -1,0 +1,70 @@
+---
+rule_files:
+  - operatorkit.rules.yml
+
+tests:
+  # Test OperatorkitErrorRateTooHighHoneybadger
+  - interval: 1m
+    input_series:
+      # Management cluster app-operator: high counter, no new error. No alert.
+      - series: 'operatorkit_controller_error_total{cluster_id="testinst", installation="testinst", namespace="giantswarm", pipeline="testing", pod="app-operator-5d8f7c9b4-abcde", provider="capa"}'
+        values: "100x60"
+      # Per-cluster app-operator: one error per minute. Alert.
+      - series: 'operatorkit_controller_error_total{cluster_id="testinst", installation="testinst", namespace="org-example", pipeline="testing", pod="abc12-app-operator-6f9c8d7b5-fghij", provider="capa"}'
+        values: "0+1x60"
+      # chart-operator: one error every 5 minutes, below the threshold. No alert.
+      - series: 'operatorkit_controller_error_total{cluster_id="testinst", installation="testinst", namespace="giantswarm", pipeline="testing", pod="chart-operator-7c6b5d4f3-klmno", provider="capa"}'
+        values: "0+0.2x60"
+    alert_rule_test:
+      # Inside the `for` window
+      - alertname: OperatorkitErrorRateTooHighHoneybadger
+        eval_time: 10m
+        exp_alerts: []
+      - alertname: OperatorkitErrorRateTooHighHoneybadger
+        eval_time: 30m
+        exp_alerts:
+          - exp_labels:
+              area: platform
+              severity: notify
+              team: octopus
+              topic: qa
+              cluster_id: "testinst"
+              installation: "testinst"
+              namespace: "org-example"
+              pipeline: "testing"
+              pod: "abc12-app-operator-6f9c8d7b5-fghij"
+              provider: "capa"
+            exp_annotations:
+              description: "org-example/abc12-app-operator-6f9c8d7b5-fghij has reported errors. Please check logs."
+              runbook_url: https://intranet.giantswarm.io/docs/support-and-ops/runbooks/operator-not-reconciling/?INSTALLATION=testinst&CLUSTER=testinst
+
+  # Test OperatorNotReconcilingHoneybadger
+  - interval: 1m
+    input_series:
+      # Management cluster app-operator: reconciles every minute. No alert.
+      - series: 'operatorkit_controller_last_reconciled{cluster_id="testinst", controller="app", installation="testinst", namespace="giantswarm", pipeline="testing", pod="app-operator-5d8f7c9b4-abcde", provider="capa"}'
+        values: "0+60x60"
+      # Per-cluster app-operator: last reconciled at the start. Alert after 30m and the 10m `for`.
+      - series: 'operatorkit_controller_last_reconciled{cluster_id="testinst", controller="app", installation="testinst", namespace="org-example", pipeline="testing", pod="abc12-app-operator-6f9c8d7b5-fghij", provider="capa"}'
+        values: "0x60"
+    alert_rule_test:
+      - alertname: OperatorNotReconcilingHoneybadger
+        eval_time: 35m
+        exp_alerts: []
+      - alertname: OperatorNotReconcilingHoneybadger
+        eval_time: 45m
+        exp_alerts:
+          - exp_labels:
+              area: platform
+              severity: notify
+              team: octopus
+              topic: releng
+              cluster_id: "testinst"
+              controller: "app"
+              installation: "testinst"
+              namespace: "org-example"
+              pipeline: "testing"
+              pod: "abc12-app-operator-6f9c8d7b5-fghij"
+              provider: "capa"
+            exp_annotations:
+              description: "org-example/abc12-app-operator-6f9c8d7b5-fghij not reconciling controller app. Please check logs."

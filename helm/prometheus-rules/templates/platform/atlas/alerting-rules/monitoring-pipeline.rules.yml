@@ -9,6 +9,53 @@ spec:
   groups:
   - name: monitoring-pipeline
     rules:
+    # A cluster whose monitoring agent is up must have `up` series for each control-plane job.
+    # JobScrapingFailure only sees targets that exist, so a job without any target stays silent.
+    # The `up` series of the monitoring agent is the anchor: no anchor means MonitoringAgentDown covers the cluster.
+    # Managed control planes (EKS, AKS) expose no kube-controller-manager or kube-scheduler to scrape.
+    # The 1h `for` covers a new cluster, where the control-plane targets can appear after the monitoring agent.
+    - alert: ControlPlaneJobNotScraped
+      annotations:
+        __dashboardUid__: alloy-metrics-targets
+        dashboardQueryParams: '{{`orgId=1&var-cluster_id={{ $labels.cluster_id }}`}}'
+        description: '{{`Monitoring agent for cluster {{$labels.installation}}/{{$labels.cluster_id}} has no target for the control-plane job {{$labels.job}}.`}}'
+        summary: Monitoring agent has no target for a control-plane job.
+        runbook_url: '{{`https://intranet.giantswarm.io/docs/support-and-ops/runbooks/service-monitor-not-scraped/?INSTALLATION={{ $labels.installation }}&CLUSTER={{ $labels.cluster_id }}&SERVICEMONITOR=kube-prometheus-stack-{{ $labels.job }}`}}'
+      expr: |-
+        (
+          label_replace(
+            group by (cluster_id, installation, pipeline, provider) (up{job="alloy-metrics"} == 1),
+            "job", "apiserver", "", ""
+          )
+          or
+          label_replace(
+            group by (cluster_id, installation, pipeline, provider) (up{job="alloy-metrics"} == 1),
+            "job", "kubelet", "", ""
+          )
+          or
+          label_replace(
+            group by (cluster_id, installation, pipeline, provider) (up{job="alloy-metrics", provider!~"eks|aks"} == 1),
+            "job", "kube-controller-manager", "", ""
+          )
+          or
+          label_replace(
+            group by (cluster_id, installation, pipeline, provider) (up{job="alloy-metrics", provider!~"eks|aks"} == 1),
+            "job", "kube-scheduler", "", ""
+          )
+        )
+        unless on (cluster_id, installation, job)
+        group by (cluster_id, installation, job) (
+          up{job=~"apiserver|kubelet|kube-controller-manager|kube-scheduler"}
+        )
+      for: 1h
+      labels:
+        area: platform
+        severity: page
+        team: atlas
+        topic: observability
+        cancel_if_outside_working_hours: "true"
+        cancel_if_monitoring_agent_down: "true"
+        cancel_if_cluster_control_plane_unhealthy: "true"
     - alert: MetricForwardingErrors
       annotations:
         summary: Monitoring agent fails to send samples to remote storage.

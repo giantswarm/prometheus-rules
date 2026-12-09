@@ -38,6 +38,27 @@ tests:
               description: "org-example/abc12-app-operator-6f9c8d7b5-fghij has reported errors. Please check logs."
               runbook_url: https://intranet.giantswarm.io/docs/support-and-ops/runbooks/operator-not-reconciling/?INSTALLATION=testinst&CLUSTER=testinst
 
+  # Test OperatorkitErrorRateTooHighHoneybadger with a single burst of errors.
+  # The burst stays in the 10m window for less than the 10m `for`, so it never fires.
+  - interval: 1m
+    input_series:
+      # Per-cluster app-operator: 20 errors at 5m, then none.
+      - series: 'operatorkit_controller_error_total{cluster_id="testinst", installation="testinst", namespace="org-example", pipeline="testing", pod="def34-app-operator-6f9c8d7b5-pqrst", provider="capa"}'
+        values: "0x4 20x55"
+    alert_rule_test:
+      - alertname: OperatorkitErrorRateTooHighHoneybadger
+        eval_time: 10m
+        exp_alerts: []
+      - alertname: OperatorkitErrorRateTooHighHoneybadger
+        eval_time: 14m
+        exp_alerts: []
+      - alertname: OperatorkitErrorRateTooHighHoneybadger
+        eval_time: 15m
+        exp_alerts: []
+      - alertname: OperatorkitErrorRateTooHighHoneybadger
+        eval_time: 30m
+        exp_alerts: []
+
   # Test OperatorNotReconcilingHoneybadger
   - interval: 1m
     input_series:

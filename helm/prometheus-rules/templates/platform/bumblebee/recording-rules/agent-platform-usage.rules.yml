@@ -1,0 +1,54 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  labels:
+    {{- include "labels.common" . | nindent 4 }}
+  name: agent-platform-usage.recording.rules
+  namespace: {{ .Values.namespace }}
+spec:
+  groups:
+  # The model usage the Dev Portal's Usage pages read (cost, tokens, model
+  # calls, latency, error ratio), as one series per label set without the
+  # gateway pod. Every agentgateway pod starts its own raw series, so a long
+  # window of the raw counters holds many times the series that are live (on
+  # one installation 7,185 duration buckets over 90 days for 150 live ones),
+  # and a 90-day page load read all of them.
+  #
+  # Each sample is the counter's growth since the previous evaluation, exact
+  # rather than extrapolated: the value now minus the value 5 minutes ago. A
+  # series born since then (a new pod, a new agent, model or person) counts
+  # with its whole value, so a series' first calls are not lost the way
+  # increase() loses them; a counter that reset counts from zero. Summed over
+  # consecutive evaluations the samples add up to the counters' growth, which
+  # is what the portal reads with sum_over_time. That holds only for an
+  # interval equal to the offset below: change both together.
+  #
+  # Only pod and instance are dropped, so every label the pages group or filter
+  # by (agent, model, person, token type, status, le) stays.
+  - interval: 5m
+    name: agent-platform-usage.recording
+    rules:
+      # One sample per evaluation: how far back the recorded series reach.
+      # The portal counts these samples to know which part of a window it can
+      # read from the recorded series and which part from the raw ones.
+      - expr: vector(1)
+        record: agentgateway:usage_recording:heartbeat
+      {{- range list
+          (list "agentgateway:gen_ai_client_cost_usd:increase5m" "agentgateway_gen_ai_client_cost_usd_total")
+          (list "agentgateway:gen_ai_client_token_usage_sum:increase5m" "agentgateway_gen_ai_client_token_usage_sum")
+          (list "agentgateway:gen_ai_server_request_duration_count:increase5m" "agentgateway_gen_ai_server_request_duration_count")
+          (list "agentgateway:gen_ai_server_request_duration_bucket:increase5m" "agentgateway_gen_ai_server_request_duration_bucket")
+          (list "agentgateway:gen_ai_server_time_per_output_token_bucket:increase5m" "agentgateway_gen_ai_server_time_per_output_token_bucket")
+          (list "agentgateway:cost_catalog_lookups:increase5m" "agentgateway_cost_catalog_lookups_total")
+          (list "agentgateway:llm_requests:increase5m" "agentgateway_requests_total{listener=\"llm\"}")
+      }}
+      {{- $record := index . 0 }}
+      {{- $series := index . 1 }}
+      - expr: |-
+          sum without (pod, instance) (
+            ({{ $series }} - last_over_time({{ $series }}[1h] offset 5m)) >= 0
+            or
+            {{ $series }} + 0
+          )
+        record: {{ $record }}
+      {{- end }}

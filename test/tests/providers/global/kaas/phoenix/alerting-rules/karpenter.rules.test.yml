@@ -1,0 +1,61 @@
+---
+rule_files:
+  - karpenter.rules.yml
+
+tests:
+  # Karpenter is healthy for 30 minutes, then crash-loops. A pod is ready for one minute out of every ten.
+  - interval: 1m
+    input_series:
+      - series: 'kube_deployment_spec_replicas{cluster_id="test-cluster", cluster_type="workload_cluster", installation="testinst", namespace="karpenter", deployment="karpenter"}'
+        values: "2x100"
+      - series: 'kube_deployment_status_replicas_available{cluster_id="test-cluster", cluster_type="workload_cluster", installation="testinst", namespace="karpenter", deployment="karpenter"}'
+        values: "2x30 0x8 1 0x8 1 0x8 1 0x8 1 0x8 1 0x8 1 0x8 1"
+    alert_rule_test:
+      - alertname: KarpenterDown
+        eval_time: 25m
+        exp_alerts: []
+      # Pending since minute 31: not firing yet.
+      - alertname: KarpenterDown
+        eval_time: 55m
+        exp_alerts: []
+      - alertname: KarpenterDown
+        eval_time: 65m
+        exp_alerts:
+          - exp_labels:
+              area: kaas
+              cancel_if_kube_state_metrics_down: "true"
+              cancel_if_monitoring_agent_down: "true"
+              cancel_if_outside_working_hours: "true"
+              cluster_id: test-cluster
+              cluster_type: workload_cluster
+              deployment: karpenter
+              installation: testinst
+              namespace: karpenter
+              severity: page
+              team: octopus
+              topic: karpenter
+            exp_annotations:
+              description: "Karpenter on cluster test-cluster has had no available replica for more than 30 minutes. Until it recovers, no nodes are created, replaced or removed.\n"
+              runbook_url: "https://intranet.giantswarm.io/docs/support-and-ops/runbooks/karpenter/"
+  # Karpenter is scaled down to zero on purpose.
+  - interval: 1m
+    input_series:
+      - series: 'kube_deployment_spec_replicas{cluster_id="test-cluster", cluster_type="workload_cluster", installation="testinst", namespace="karpenter", deployment="karpenter"}'
+        values: "0x100"
+      - series: 'kube_deployment_status_replicas_available{cluster_id="test-cluster", cluster_type="workload_cluster", installation="testinst", namespace="karpenter", deployment="karpenter"}'
+        values: "0x100"
+    alert_rule_test:
+      - alertname: KarpenterDown
+        eval_time: 90m
+        exp_alerts: []
+  # One of two replicas is down. The other one keeps Karpenter running.
+  - interval: 1m
+    input_series:
+      - series: 'kube_deployment_spec_replicas{cluster_id="test-cluster", cluster_type="workload_cluster", installation="testinst", namespace="karpenter", deployment="karpenter"}'
+        values: "2x100"
+      - series: 'kube_deployment_status_replicas_available{cluster_id="test-cluster", cluster_type="workload_cluster", installation="testinst", namespace="karpenter", deployment="karpenter"}'
+        values: "1x100"
+    alert_rule_test:
+      - alertname: KarpenterDown
+        eval_time: 90m
+        exp_alerts: []

@@ -14,23 +14,30 @@ spec:
   # one installation 7,185 duration buckets over 90 days for 150 live ones),
   # and a 90-day page load read all of them.
   #
-  # Each sample is the counter's growth since the previous evaluation, exact
-  # rather than extrapolated: the value now minus the value 5 minutes ago. A
-  # series born since then (a new pod, a new agent, model or person) counts
-  # with its whole value, so a series' first calls are not lost the way
-  # increase() loses them; a counter that reset counts from zero. Summed over
-  # consecutive evaluations the samples add up to the counters' growth, which
-  # is what the portal reads with sum_over_time. That holds only for an
-  # interval equal to the offset below: change both together.
+  # Each sample is the counter's growth since the previous evaluation: its
+  # last value in the 5 minutes up to now minus its last value before that,
+  # read from the raw samples rather than extrapolated. The last value in the
+  # interval rather than the instant value, so a pod that ended or a scrape
+  # that failed just before an evaluation still counts its last growth. A
+  # series without a value in the day before the interval (a new pod, a new
+  # agent, model or person) counts with its whole value, so its first calls
+  # are not lost the way increase() loses them; a counter that reset counts
+  # from zero; a series back after a gap of up to a day counts only its
+  # growth. Summed over consecutive evaluations the samples add up to the
+  # counters' growth, which is what the portal reads with sum_over_time. That
+  # holds only for an interval equal to the window and offset below: change
+  # them together. An evaluation the ruler misses loses its interval's growth;
+  # the portal reads the recorded series only for windows without such a gap
+  # (see the heartbeat).
   #
   # Only pod and instance are dropped, so every label the pages group or filter
   # by (agent, model, person, token type, status, le) stays.
   - interval: 5m
     name: agent-platform-usage.recording
     rules:
-      # One sample per evaluation: how far back the recorded series reach.
-      # The portal counts these samples to know which part of a window it can
-      # read from the recorded series and which part from the raw ones.
+      # One sample per evaluation. The portal reads the recorded series for a
+      # window only when every hour of it holds all twelve heartbeats, so a
+      # gap in the evaluations sends it back to the raw counters.
       - expr: vector(1)
         record: agentgateway:usage_recording:heartbeat
       {{- range list
@@ -46,9 +53,9 @@ spec:
       {{- $series := index . 1 }}
       - expr: |-
           sum without (pod, instance) (
-            ({{ $series }} - last_over_time({{ $series }}[1h] offset 5m)) >= 0
+            (last_over_time({{ $series }}[5m]) - last_over_time({{ $series }}[1d] offset 5m)) >= 0
             or
-            {{ $series }} + 0
+            last_over_time({{ $series }}[5m])
           )
         record: {{ $record }}
       {{- end }}

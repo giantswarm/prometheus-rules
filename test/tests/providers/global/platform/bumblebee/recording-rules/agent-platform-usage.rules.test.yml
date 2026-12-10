@@ -68,3 +68,31 @@ tests:
         exp_samples:
           - labels: '{installation="testinst", listener="llm", status="200"}'
             value: 30
+
+  # What an instant read would lose or double:
+  # - pod d ends at 9m holding 90: all of its growth counts, not the 50 up to
+  #   the evaluation at 5m;
+  # - pod e misses its scrapes at 10m and 20m, evaluations: 300 in all;
+  # - pod f holds 1000 before it goes, is gone for 70 minutes and comes back
+  #   at 1000, growing by 100: only the 100 counts, not its 1100.
+  - interval: 1m
+    input_series:
+      - series: 'agentgateway_gen_ai_client_token_usage_sum{installation="testinst", agent="d", pod="gw-d", instance="10.0.0.4:15020"}'
+        values: "0+10x9 stale"
+      - series: 'agentgateway_gen_ai_client_token_usage_sum{installation="testinst", agent="e", pod="gw-e", instance="10.0.0.5:15020"}'
+        values: "0+10x9 _ 110+10x8 _ 210+10x9"
+      - series: 'agentgateway_gen_ai_client_token_usage_sum{installation="testinst", agent="f", pod="gw-f", instance="10.0.0.6:15020"}'
+        values: "1000x10 _x70 1000+10x10"
+    promql_expr_test:
+      - expr: sum_over_time(agentgateway:gen_ai_client_token_usage_sum:increase5m{agent=~"d|e"}[30m])
+        eval_time: 30m
+        exp_samples:
+          - labels: '{installation="testinst", agent="d"}'
+            value: 90
+          - labels: '{installation="testinst", agent="e"}'
+            value: 300
+      - expr: sum_over_time(agentgateway:gen_ai_client_token_usage_sum:increase5m{agent="f"}[90m])
+        eval_time: 95m
+        exp_samples:
+          - labels: '{installation="testinst", agent="f"}'
+            value: 100

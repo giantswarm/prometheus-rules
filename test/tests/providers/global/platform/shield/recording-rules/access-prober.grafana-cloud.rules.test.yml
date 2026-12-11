@@ -1,0 +1,65 @@
+---
+rule_files:
+  - access-prober.grafana-cloud.rules.yml
+
+tests:
+  # Every source series carries scrape labels (pod, container, job, instance, namespace); the
+  # recorded series keep only the platform labels and the labels of the access prober contract.
+  - interval: 1m
+    input_series:
+      - series: 'access_prober_check_status{backend="teleport-test", target="eks", target_kind="kube", target_source="existing", client_kind="", client_version="", check="kube-api", status="pass", installation="testinst", cluster_id="wc1", cluster_type="workload_cluster", customer="giantswarm", pipeline="testing", provider="capa", region="eu-central-1", pod="access-prober-abc", container="prober", job="access-prober/access-prober", instance="10.0.0.1:8080", namespace="access-prober"}'
+        values: "1x10"
+      - series: 'access_prober_check_status{backend="teleport-test", target="eks", target_kind="kube", target_source="existing", client_kind="", client_version="", check="kube-api", status="fail", installation="testinst", cluster_id="wc1", cluster_type="workload_cluster", customer="giantswarm", pipeline="testing", provider="capa", region="eu-central-1", pod="access-prober-abc", container="prober", job="access-prober/access-prober", instance="10.0.0.1:8080", namespace="access-prober"}'
+        values: "0x10"
+      - series: 'access_prober_check_status{backend="teleport-test", target="eks", target_kind="kube", target_source="existing", client_kind="", client_version="", check="kube-api", status="skipped", installation="testinst", cluster_id="wc1", cluster_type="workload_cluster", customer="giantswarm", pipeline="testing", provider="capa", region="eu-central-1", pod="access-prober-abc", container="prober", job="access-prober/access-prober", instance="10.0.0.1:8080", namespace="access-prober"}'
+        values: "0x10"
+      - series: 'access_prober_check_status{backend="teleport-test", target="eks", target_kind="kube", target_source="existing", client_kind="", client_version="", check="kube-api", status="unsupported", installation="testinst", cluster_id="wc1", cluster_type="workload_cluster", customer="giantswarm", pipeline="testing", provider="capa", region="eu-central-1", pod="access-prober-abc", container="prober", job="access-prober/access-prober", instance="10.0.0.1:8080", namespace="access-prober"}'
+        values: "0x10"
+      - series: 'access_prober_check_duration_seconds{backend="teleport-test", target="eks", target_kind="kube", target_source="existing", client_kind="", client_version="", check="kube-api", installation="testinst", cluster_id="wc1", cluster_type="workload_cluster", customer="giantswarm", pipeline="testing", provider="capa", region="eu-central-1", pod="access-prober-abc", container="prober", job="access-prober/access-prober", instance="10.0.0.1:8080", namespace="access-prober"}'
+        values: "0.25x10"
+      - series: 'access_prober_check_last_run_timestamp_seconds{backend="teleport-test", target="eks", target_kind="kube", target_source="existing", client_kind="", client_version="", check="kube-api", installation="testinst", cluster_id="wc1", cluster_type="workload_cluster", customer="giantswarm", pipeline="testing", provider="capa", region="eu-central-1", pod="access-prober-abc", container="prober", job="access-prober/access-prober", instance="10.0.0.1:8080", namespace="access-prober"}'
+        values: "1000x10"
+      - series: 'access_prober_backend_state{backend="teleport-test", state="healthy", installation="testinst", cluster_id="wc1", cluster_type="workload_cluster", customer="giantswarm", pipeline="testing", provider="capa", region="eu-central-1", pod="access-prober-abc", container="prober", job="access-prober/access-prober", instance="10.0.0.1:8080", namespace="access-prober"}'
+        values: "1x10"
+      - series: 'access_prober_backend_state{backend="teleport-test", state="rejected", installation="testinst", cluster_id="wc1", cluster_type="workload_cluster", customer="giantswarm", pipeline="testing", provider="capa", region="eu-central-1", pod="access-prober-abc", container="prober", job="access-prober/access-prober", instance="10.0.0.1:8080", namespace="access-prober"}'
+        values: "0x10"
+      - series: 'access_prober_driver_up{backend="teleport-test", installation="testinst", cluster_id="wc1", cluster_type="workload_cluster", customer="giantswarm", pipeline="testing", provider="capa", region="eu-central-1", pod="access-prober-abc", container="prober", job="access-prober/access-prober", instance="10.0.0.1:8080", namespace="access-prober"}'
+        values: "1x10"
+      - series: 'access_prober_backend_info{backend="teleport-test", backend_kind="teleport", driver_version="0.1.0", component="proxy", version="18.11.13", installation="testinst", cluster_id="wc1", cluster_type="workload_cluster", customer="giantswarm", pipeline="testing", provider="capa", region="eu-central-1", pod="access-prober-abc", container="prober", job="access-prober/access-prober", instance="10.0.0.1:8080", namespace="access-prober"}'
+        values: "1x10"
+    promql_expr_test:
+      - expr: aggregation:access_prober_check_status{backend="teleport-test", target="eks", target_kind="kube", target_source="existing", client_kind="", client_version="", check="kube-api", status="pass"}
+        eval_time: 5m
+        exp_samples:
+          - labels: 'aggregation:access_prober_check_status{backend="teleport-test", target="eks", target_kind="kube", target_source="existing", client_kind="", client_version="", check="kube-api", status="pass", installation="testinst", cluster_id="wc1", cluster_type="workload_cluster", customer="giantswarm", pipeline="testing", provider="capa", region="eu-central-1"}'
+            value: 1
+      - expr: count(aggregation:access_prober_check_status)
+        eval_time: 5m
+        exp_samples:
+          - labels: '{}'
+            value: 4
+      - expr: aggregation:access_prober_check_duration_seconds{backend="teleport-test", target="eks", target_kind="kube", target_source="existing", client_kind="", client_version="", check="kube-api"}
+        eval_time: 5m
+        exp_samples:
+          - labels: 'aggregation:access_prober_check_duration_seconds{backend="teleport-test", target="eks", target_kind="kube", target_source="existing", client_kind="", client_version="", check="kube-api", installation="testinst", cluster_id="wc1", cluster_type="workload_cluster", customer="giantswarm", pipeline="testing", provider="capa", region="eu-central-1"}'
+            value: 0.25
+      - expr: aggregation:access_prober_check_last_run_timestamp_seconds{backend="teleport-test", target="eks", target_kind="kube", target_source="existing", client_kind="", client_version="", check="kube-api"}
+        eval_time: 5m
+        exp_samples:
+          - labels: 'aggregation:access_prober_check_last_run_timestamp_seconds{backend="teleport-test", target="eks", target_kind="kube", target_source="existing", client_kind="", client_version="", check="kube-api", installation="testinst", cluster_id="wc1", cluster_type="workload_cluster", customer="giantswarm", pipeline="testing", provider="capa", region="eu-central-1"}'
+            value: 1000
+      - expr: aggregation:access_prober_backend_state{backend="teleport-test", state="healthy"}
+        eval_time: 5m
+        exp_samples:
+          - labels: 'aggregation:access_prober_backend_state{backend="teleport-test", state="healthy", installation="testinst", cluster_id="wc1", cluster_type="workload_cluster", customer="giantswarm", pipeline="testing", provider="capa", region="eu-central-1"}'
+            value: 1
+      - expr: aggregation:access_prober_driver_up{backend="teleport-test"}
+        eval_time: 5m
+        exp_samples:
+          - labels: 'aggregation:access_prober_driver_up{backend="teleport-test", installation="testinst", cluster_id="wc1", cluster_type="workload_cluster", customer="giantswarm", pipeline="testing", provider="capa", region="eu-central-1"}'
+            value: 1
+      - expr: aggregation:access_prober_backend_info{backend="teleport-test", backend_kind="teleport", driver_version="0.1.0", component="proxy", version="18.11.13"}
+        eval_time: 5m
+        exp_samples:
+          - labels: 'aggregation:access_prober_backend_info{backend="teleport-test", backend_kind="teleport", driver_version="0.1.0", component="proxy", version="18.11.13", installation="testinst", cluster_id="wc1", cluster_type="workload_cluster", customer="giantswarm", pipeline="testing", provider="capa", region="eu-central-1"}'
+            value: 1

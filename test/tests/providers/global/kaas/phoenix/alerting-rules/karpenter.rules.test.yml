@@ -1,0 +1,132 @@
+---
+rule_files:
+  - karpenter.rules.yml
+
+tests:
+  # Karpenter is healthy for 30 minutes, then crash-loops. A pod is ready for one minute out of every ten.
+  - interval: 1m
+    input_series:
+      - series: 'kube_deployment_spec_replicas{cluster_id="test-cluster", cluster_type="workload_cluster", installation="testinst", namespace="karpenter", deployment="karpenter"}'
+        values: "2x100"
+      - series: 'kube_deployment_status_replicas_available{cluster_id="test-cluster", cluster_type="workload_cluster", installation="testinst", namespace="karpenter", deployment="karpenter"}'
+        values: "2x30 0x8 1 0x8 1 0x8 1 0x8 1 0x8 1 0x8 1 0x8 1"
+    alert_rule_test:
+      - alertname: KarpenterDown
+        eval_time: 25m
+        exp_alerts: []
+      # Pending since minute 31: not firing yet.
+      - alertname: KarpenterDown
+        eval_time: 55m
+        exp_alerts: []
+      - alertname: KarpenterDown
+        eval_time: 65m
+        exp_alerts:
+          - exp_labels:
+              area: kaas
+              cancel_if_kube_state_metrics_down: "true"
+              cancel_if_monitoring_agent_down: "true"
+              cancel_if_outside_working_hours: "true"
+              cluster_id: test-cluster
+              cluster_type: workload_cluster
+              deployment: karpenter
+              installation: testinst
+              namespace: karpenter
+              severity: page
+              team: octopus
+              topic: karpenter
+            exp_annotations:
+              description: "Karpenter on cluster test-cluster has had no available replica for more than 30 minutes. Until it recovers, no nodes are created, replaced or removed.\n"
+              runbook_url: "https://intranet.giantswarm.io/docs/support-and-ops/runbooks/karpenter/"
+  # Karpenter is scaled down to zero on purpose.
+  - interval: 1m
+    input_series:
+      - series: 'kube_deployment_spec_replicas{cluster_id="test-cluster", cluster_type="workload_cluster", installation="testinst", namespace="karpenter", deployment="karpenter"}'
+        values: "0x100"
+      - series: 'kube_deployment_status_replicas_available{cluster_id="test-cluster", cluster_type="workload_cluster", installation="testinst", namespace="karpenter", deployment="karpenter"}'
+        values: "0x100"
+    alert_rule_test:
+      - alertname: KarpenterDown
+        eval_time: 90m
+        exp_alerts: []
+  # One of two replicas is down. The other one keeps Karpenter running.
+  - interval: 1m
+    input_series:
+      - series: 'kube_deployment_spec_replicas{cluster_id="test-cluster", cluster_type="workload_cluster", installation="testinst", namespace="karpenter", deployment="karpenter"}'
+        values: "2x100"
+      - series: 'kube_deployment_status_replicas_available{cluster_id="test-cluster", cluster_type="workload_cluster", installation="testinst", namespace="karpenter", deployment="karpenter"}'
+        values: "1x100"
+    alert_rule_test:
+      - alertname: KarpenterDown
+        eval_time: 90m
+        exp_alerts: []
+  # One NodeClaim never becomes Ready. Another one is Ready.
+  - interval: 1m
+    input_series:
+      - series: 'operator_nodeclaim_status_condition_count{cluster_id="test-cluster", installation="testinst", name="default-abcde", type="Ready", status="False"}'
+        values: "1x60"
+      - series: 'operator_nodeclaim_status_condition_count{cluster_id="test-cluster", installation="testinst", name="default-abcde", type="Ready", status="True"}'
+        values: "0x60"
+      - series: 'operator_nodeclaim_status_condition_count{cluster_id="test-cluster", installation="testinst", name="default-fghij", type="Ready", status="True"}'
+        values: "1x60"
+      - series: 'operator_nodeclaim_status_condition_count{cluster_id="test-cluster", installation="testinst", name="default-fghij", type="Ready", status="False"}'
+        values: "0x60"
+    alert_rule_test:
+      - alertname: KarpenterNodeClaimNotReady
+        eval_time: 20m
+        exp_alerts: []
+      - alertname: KarpenterNodeClaimNotReady
+        eval_time: 40m
+        exp_alerts:
+          - exp_labels:
+              area: kaas
+              cancel_if_monitoring_agent_down: "true"
+              cancel_if_outside_working_hours: "true"
+              cluster_id: test-cluster
+              installation: testinst
+              name: default-abcde
+              severity: page
+              status: "False"
+              team: octopus
+              topic: karpenter
+              type: Ready
+            exp_annotations:
+              description: "Karpenter NodeClaim default-abcde on cluster test-cluster has been not Ready for more than 30 minutes. Might be that Karpenter is not able to register new nodes to the cluster.\n"
+              runbook_url: "https://intranet.giantswarm.io/docs/support-and-ops/runbooks/karpenter/"
+  # A NodePool uses 95% of its CPU limit and 50% of its memory limit. Both Karpenter replicas export the metrics.
+  - interval: 1m
+    input_series:
+      - series: 'karpenter_nodepools_usage{cluster_id="test-cluster", installation="testinst", pipeline="testing", provider="capa", instance="10.0.0.1:8080", nodepool="spot", resource_type="cpu"}'
+        values: "95x4400"
+      - series: 'karpenter_nodepools_usage{cluster_id="test-cluster", installation="testinst", pipeline="testing", provider="capa", instance="10.0.0.2:8080", nodepool="spot", resource_type="cpu"}'
+        values: "95x4400"
+      - series: 'karpenter_nodepools_limit{cluster_id="test-cluster", installation="testinst", pipeline="testing", provider="capa", instance="10.0.0.1:8080", nodepool="spot", resource_type="cpu"}'
+        values: "100x4400"
+      - series: 'karpenter_nodepools_limit{cluster_id="test-cluster", installation="testinst", pipeline="testing", provider="capa", instance="10.0.0.2:8080", nodepool="spot", resource_type="cpu"}'
+        values: "100x4400"
+      - series: 'karpenter_nodepools_usage{cluster_id="test-cluster", installation="testinst", pipeline="testing", provider="capa", instance="10.0.0.1:8080", nodepool="spot", resource_type="memory"}'
+        values: "50x4400"
+      - series: 'karpenter_nodepools_limit{cluster_id="test-cluster", installation="testinst", pipeline="testing", provider="capa", instance="10.0.0.1:8080", nodepool="spot", resource_type="memory"}'
+        values: "100x4400"
+    alert_rule_test:
+      - alertname: KarpenterNodePoolAlmostFull
+        eval_time: 71h
+        exp_alerts: []
+      - alertname: KarpenterNodePoolAlmostFull
+        eval_time: 73h
+        exp_alerts:
+          - exp_labels:
+              area: kaas
+              cancel_if_monitoring_agent_down: "true"
+              cancel_if_outside_working_hours: "true"
+              cluster_id: test-cluster
+              installation: testinst
+              nodepool: spot
+              pipeline: testing
+              provider: capa
+              resource_type: cpu
+              severity: page
+              team: octopus
+              topic: karpenter
+            exp_annotations:
+              description: "NodePool spot on cluster test-cluster uses more than 90% of its cpu limit.\n"
+              runbook_url: "https://intranet.giantswarm.io/docs/support-and-ops/runbooks/karpenter/"

@@ -1,0 +1,28 @@
+# Series for the access prober dashboard in Grafana Cloud. Only PrometheusRules carrying the
+# giantswarm.io/remote-write-target: grafana-cloud label are evaluated by the
+# mimir-to-grafana-cloud Prometheus, so only the series recorded here leave the installation.
+# Scrape labels (pod, container, job, instance, namespace) are dropped.
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  labels:
+    {{- include "labels.common" . | nindent 4 }}
+    giantswarm.io/remote-write-target: grafana-cloud
+  name: access-prober.grafana-cloud.recording.rules
+  namespace: {{ .Values.namespace  }}
+spec:
+  groups:
+  - name: access-prober.grafana-cloud.recording
+    rules:
+    - expr: max by (cluster_id, cluster_type, customer, installation, pipeline, provider, region, backend, target, target_kind, target_source, client_kind, client_version, check, status) (access_prober_check_status)
+      record: aggregation:access_prober_check_status
+    - expr: max by (cluster_id, cluster_type, customer, installation, pipeline, provider, region, backend, target, target_kind, target_source, client_kind, client_version, check) (access_prober_check_duration_seconds)
+      record: aggregation:access_prober_check_duration_seconds
+    - expr: max by (cluster_id, cluster_type, customer, installation, pipeline, provider, region, backend, target, target_kind, target_source, client_kind, client_version, check) (access_prober_check_last_run_timestamp_seconds)
+      record: aggregation:access_prober_check_last_run_timestamp_seconds
+    - expr: max by (cluster_id, cluster_type, customer, installation, pipeline, provider, region, backend, state) (access_prober_backend_state)
+      record: aggregation:access_prober_backend_state
+    - expr: max by (cluster_id, cluster_type, customer, installation, pipeline, provider, region, backend) (access_prober_driver_up)
+      record: aggregation:access_prober_driver_up
+    - expr: max by (cluster_id, cluster_type, customer, installation, pipeline, provider, region, backend, backend_kind, driver_version, component, version) (access_prober_backend_info)
+      record: aggregation:access_prober_backend_info

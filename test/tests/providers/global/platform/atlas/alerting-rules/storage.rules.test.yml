@@ -40,6 +40,7 @@ tests:
         exp_alerts:
           - exp_labels:
               area: platform
+              cancel_if_observability_storage_repeatedly_low: "true"
               cancel_if_outside_working_hours: "true"
               cluster_id: bar
               cluster_type: management_cluster
@@ -54,6 +55,7 @@ tests:
               runbook_url: "https://intranet.giantswarm.io/docs/support-and-ops/runbooks/low-disk-space/#persistent-volume?INSTALLATION=myinstall&CLUSTER=bar"
           - exp_labels:
               area: platform
+              cancel_if_observability_storage_repeatedly_low: "true"
               cancel_if_outside_working_hours: "true"
               cluster_id: bar
               cluster_type: management_cluster
@@ -111,6 +113,7 @@ tests:
               cancel_if_outside_working_hours: "true"
               cluster_id: bar
               cluster_type: management_cluster
+              inhibit_observability_storage_repeatedly_low: "true"
               installation: myinstall
               instance: 10.0.0.10:10250
               persistentvolumeclaim: data-loki-write-0
@@ -129,6 +132,7 @@ tests:
               cancel_if_outside_working_hours: "true"
               cluster_id: bar
               cluster_type: management_cluster
+              inhibit_observability_storage_repeatedly_low: "true"
               installation: myinstall
               instance: 10.0.0.10:10250
               persistentvolumeclaim: data-loki-write-0
@@ -157,6 +161,7 @@ tests:
               cancel_if_outside_working_hours: "true"
               cluster_id: bar
               cluster_type: management_cluster
+              inhibit_observability_storage_repeatedly_low: "true"
               installation: myinstall
               instance: 10.0.0.5:10250
               persistentvolumeclaim: storage-mimir-compactor-0
@@ -175,6 +180,7 @@ tests:
               cancel_if_outside_working_hours: "true"
               cluster_id: bar
               cluster_type: management_cluster
+              inhibit_observability_storage_repeatedly_low: "true"
               installation: myinstall
               instance: 10.0.0.5:10250
               persistentvolumeclaim: storage-mimir-compactor-0
@@ -193,6 +199,7 @@ tests:
               cancel_if_outside_working_hours: "true"
               cluster_id: bar
               cluster_type: management_cluster
+              inhibit_observability_storage_repeatedly_low: "true"
               installation: myinstall
               instance: 10.0.0.5:10250
               persistentvolumeclaim: storage-mimir-compactor-0

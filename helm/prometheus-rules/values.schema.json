@@ -130,6 +130,26 @@
         "provider": {
             "type": "string"
         },
+        "ruleSelection": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "defaultEnabled": {
+                    "type": "boolean",
+                    "description": "Render every rule file that is not in an alert group."
+                },
+                "groups": {
+                    "type": "object",
+                    "description": "Per alert group (`mimir`, `loki`, `grafana`): whether its rule files render. Unset follows `defaultEnabled`.",
+                    "additionalProperties": false,
+                    "patternProperties": {
+                        "^(mimir|loki|grafana)$": {
+                            "type": "boolean"
+                        }
+                    }
+                }
+            }
+        },
         "serviceType": {
             "type": "string"
         },

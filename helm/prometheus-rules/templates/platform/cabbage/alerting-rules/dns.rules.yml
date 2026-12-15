@@ -1,9 +1,10 @@
+{{- if include "prometheus-rules.enabled" . -}}
 apiVersion: monitoring.coreos.com/v1
 kind: PrometheusRule
 metadata:
   creationTimestamp: null
   labels:
-    {{- include "labels.common" . | nindent 4 }}
+    {{- include "prometheus-rules.labels.common" . | nindent 4 }}
   name: dns.rules
   namespace: {{ .Values.namespace  }}
 spec:
@@ -36,3 +37,4 @@ spec:
         severity: page
         team: octopus
         topic: network
+{{- end }}

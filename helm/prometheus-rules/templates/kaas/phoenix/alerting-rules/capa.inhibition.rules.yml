@@ -1,10 +1,11 @@
+{{- if include "prometheus-rules.enabled" . -}}
 {{- if eq .Values.managementCluster.provider.kind "capa" }}
 apiVersion: monitoring.coreos.com/v1
 kind: PrometheusRule
 metadata:
   creationTimestamp: null
   labels:
-    {{- include "labels.common" . | nindent 4 }}
+    {{- include "prometheus-rules.labels.common" . | nindent 4 }}
     cluster_type: "management_cluster"
   name: capa.inhibitions.rules
   namespace: {{ .Values.namespace  }}
@@ -34,4 +35,5 @@ spec:
         has_worker_nodes: "false"
         team: octopus
         topic: status
+{{- end }}
 {{- end }}

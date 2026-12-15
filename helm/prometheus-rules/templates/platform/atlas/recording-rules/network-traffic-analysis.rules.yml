@@ -1,8 +1,9 @@
+{{- if include "prometheus-rules.enabled" . -}}
 apiVersion: monitoring.coreos.com/v1
 kind: PrometheusRule
 metadata:
   labels:
-    {{- include "labels.common" . | nindent 4 }}
+    {{- include "prometheus-rules.labels.common" . | nindent 4 }}
   name: network-traffic-analysis.recording.rules
   namespace: {{ .Values.namespace  }}
 spec:
@@ -43,3 +44,4 @@ spec:
               )
             )
           record: network_traffic_analysis:beyla_network_flow_bytes_cross_az:rate5m
+{{- end }}

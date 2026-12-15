@@ -1,9 +1,10 @@
+{{- if include "prometheus-rules.enabled" . -}}
 apiVersion: monitoring.coreos.com/v1
 kind: PrometheusRule
 metadata:
   creationTimestamp: null
   labels:
-    {{- include "labels.common" . | nindent 4 }}
+    {{- include "prometheus-rules.labels.common" . | nindent 4 }}
   name: inhibit.oncall.rules
   namespace: {{ .Values.namespace  }}
 spec:
@@ -19,3 +20,4 @@ spec:
         outside_working_hours: "true"
         team: atlas
         topic: monitoring
+{{- end }}

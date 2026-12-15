@@ -1,9 +1,10 @@
+{{- if include "prometheus-rules.enabled" . -}}
 apiVersion: monitoring.coreos.com/v1
 kind: PrometheusRule
 metadata:
   creationTimestamp: null
   labels:
-    {{- include "labels.common" . | nindent 4 }}
+    {{- include "prometheus-rules.labels.common" . | nindent 4 }}
   name: inhibit.nodes.rules
   namespace: {{ .Values.namespace  }}
 spec:
@@ -28,3 +29,4 @@ spec:
         node_unschedulable: "true"
         team: octopus
         topic: kubernetes
+{{- end }}

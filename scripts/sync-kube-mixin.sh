@@ -67,7 +67,7 @@ spec:
 
   tune_rules
 
-  echo '{{- end }}' >> "$RULESFILE"
+  printf '\n{{- end }}\n' >> "$RULESFILE"
 
   echo -e "\nSynced mixin repo at commit: $MIXIN_VER\n"
 

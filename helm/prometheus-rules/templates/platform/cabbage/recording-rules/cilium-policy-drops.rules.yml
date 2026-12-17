@@ -1,8 +1,9 @@
+{{- if include "prometheus-rules.enabled" . -}}
 apiVersion: monitoring.coreos.com/v1
 kind: PrometheusRule
 metadata:
   labels:
-    {{- include "labels.common" . | nindent 4 }}
+    {{- include "prometheus-rules.labels.common" . | nindent 4 }}
   name: cilium-policy-drops.recording.rules
   namespace: {{ .Values.namespace }}
 spec:
@@ -25,3 +26,4 @@ spec:
       - expr: |
           avg_over_time(cluster:cilium_policy_drops:rate5m[1d])
         record: cluster:cilium_policy_drops:rate5m_avg1d
+{{- end }}

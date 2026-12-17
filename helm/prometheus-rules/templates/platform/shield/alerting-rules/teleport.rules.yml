@@ -1,9 +1,10 @@
+{{- if include "prometheus-rules.enabled" . -}}
 apiVersion: monitoring.coreos.com/v1
 kind: PrometheusRule
 metadata:
   creationTimestamp: null
   labels:
-    {{- include "labels.common" . | nindent 4 }}
+    {{- include "prometheus-rules.labels.common" . | nindent 4 }}
   name: teleport.rules
   namespace: {{ .Values.namespace  }}
 spec:
@@ -113,3 +114,4 @@ spec:
         topic: teleport
         cancel_if_kube_state_metrics_down: "true"
         cancel_if_outside_working_hours: "false"
+{{- end }}

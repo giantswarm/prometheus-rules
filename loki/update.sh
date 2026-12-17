@@ -29,10 +29,14 @@ apiVersion: monitoring.coreos.com/v1\
 kind: PrometheusRule\
 metadata:\
   labels:\
-    {{- include "labels.common" . | nindent 4 }}\
+    {{- include "prometheus-rules.labels.common" . | nindent 4 }}\
   name: loki.recording.rules\
   namespace: {{ .Values.namespace  }}\
 spec:\
   groups:' "$OUTPUT_FILE"
 
 sed -i 's/cluster_id,/cluster_id, installation, pipeline, provider,/g' "$OUTPUT_FILE"
+
+# Render the file only when its alert group, or the default switch, is on
+sed -i '1i{{- if include "prometheus-rules.enabled" . -}}' "$OUTPUT_FILE"
+sed -i -e '$a{{- end }}' "$OUTPUT_FILE"

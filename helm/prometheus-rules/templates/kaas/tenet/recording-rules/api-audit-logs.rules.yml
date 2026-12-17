@@ -1,8 +1,9 @@
+{{- if include "prometheus-rules.enabled" . -}}
 apiVersion: monitoring.coreos.com/v1
 kind: PrometheusRule
 metadata:
   labels:
-    {{- include "labels.common" . | nindent 4 }}
+    {{- include "prometheus-rules.labels.common" . | nindent 4 }}
   name: api-audit-logs.recording.rules
   namespace: {{ .Values.namespace }}
 spec:
@@ -33,3 +34,4 @@ spec:
       - expr: |
           max_over_time(user:k8s_api_audit_requests:rate30m[1d])
         record: user:k8s_api_audit_requests:rate30m_max1d
+{{- end }}

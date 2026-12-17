@@ -1,8 +1,9 @@
+{{- if include "prometheus-rules.enabled" . -}}
 apiVersion: monitoring.coreos.com/v1
 kind: PrometheusRule
 metadata:
   labels:
-    {{- include "labels.common" . | nindent 4 }}
+    {{- include "prometheus-rules.labels.common" . | nindent 4 }}
     giantswarm.io/remote-write-target: grafana-cloud
   name: observability.grafana-cloud.recording.rules
   namespace: {{ .Values.namespace  }}
@@ -266,3 +267,4 @@ spec:
     - expr: |-
         aggregation:hpa:current_replicas / aggregation:hpa:max_replicas
       record: aggregation:hpa:utilization_percentage
+{{- end }}

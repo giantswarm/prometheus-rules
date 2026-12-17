@@ -11,12 +11,13 @@ MIXIN_URL="https://raw.githubusercontent.com/grafana/tempo/refs/$BRANCHREF/opera
 OUTPUT_FILE="$(pwd)/helm/prometheus-rules/templates/platform/atlas/alerting-rules/tempo-mixins.rules.yml"
 
 print_header() {
-echo '---
+echo '{{- if include "prometheus-rules.enabled" . -}}
+---
 apiVersion: monitoring.coreos.com/v1
 kind: PrometheusRule
 metadata:
   labels:
-    {{- include "labels.common" . | nindent 4 }}
+    {{- include "prometheus-rules.labels.common" . | nindent 4 }}
   name: tempo-mixins.rules
   namespace: {{ .Values.namespace  }}
 spec:
@@ -165,3 +166,5 @@ update_rules tempoRules \
     | yq -P \
     | sed 's/^/        /g' \
     >> "$OUTPUT_FILE"
+
+echo '{{- end }}' >> "$OUTPUT_FILE"

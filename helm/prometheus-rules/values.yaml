@@ -16,3 +16,10 @@ Installation:
       Kubernetes:
         IngressController:
           BaseDomain: ""
+
+# Which rule files render. Management clusters render them all.
+ruleSelection:
+  # -- Render every rule file that is not in an alert group.
+  defaultEnabled: true
+  # -- Per alert group (`mimir`, `loki`, `grafana`): whether its rule files render. Unset follows `defaultEnabled`.
+  groups: {}  # @schema patternProperties: {"^(mimir|loki|grafana)$": {"type": "boolean"}}

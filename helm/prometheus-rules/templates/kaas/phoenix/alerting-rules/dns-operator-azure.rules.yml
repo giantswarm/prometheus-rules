@@ -1,8 +1,9 @@
+{{- if include "prometheus-rules.enabled" . -}}
 {{- if eq .Values.managementCluster.provider.kind "capz" }}
 apiVersion: monitoring.coreos.com/v1
 kind: PrometheusRule
 metadata:
-  labels: {{- include "labels.common" . | nindent 4}}
+  labels: {{- include "prometheus-rules.labels.common" . | nindent 4}}
   name: dns-operator-azure.rules
   namespace: {{.Values.namespace}}
 spec:
@@ -39,4 +40,5 @@ spec:
             severity: notify
             team: octopus
             topic: managementcluster
+{{- end }}
 {{- end }}

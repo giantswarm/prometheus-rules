@@ -1,8 +1,9 @@
+{{- if include "prometheus-rules.enabled" . -}}
 apiVersion: monitoring.coreos.com/v1
 kind: PrometheusRule
 metadata:
   labels:
-    {{- include "labels.common" . | nindent 4 }}
+    {{- include "prometheus-rules.labels.common" . | nindent 4 }}
     giantswarm.io/remote-write-target: grafana-cloud
   name: grafana-cloud.recording.rules
   namespace: {{ .Values.namespace  }}
@@ -914,3 +915,4 @@ spec:
               "source_system", "grafana", "", ""
             )
           )
+{{- end }}

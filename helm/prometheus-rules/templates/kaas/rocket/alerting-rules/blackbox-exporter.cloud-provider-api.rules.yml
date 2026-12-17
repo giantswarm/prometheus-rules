@@ -1,3 +1,4 @@
+{{- if include "prometheus-rules.enabled" . -}}
 # This rule is applied to all management clusters but it is only active if blackbox
 # exporter is deployed and configured with a scrape job named 'http-cloud-provider-api'
 apiVersion: monitoring.coreos.com/v1
@@ -5,7 +6,7 @@ kind: PrometheusRule
 metadata:
   creationTimestamp: null
   labels:
-    {{- include "labels.common" . | nindent 4 }}
+    {{- include "prometheus-rules.labels.common" . | nindent 4 }}
   name: rocket-onprem-cloud-provider-api
   namespace: {{ .Values.namespace  }}
 spec:
@@ -24,3 +25,4 @@ spec:
         team: octopus
         topic: network
         cancel_if_outside_working_hours: {{ include "workingHoursOnly" . }}
+{{- end }}

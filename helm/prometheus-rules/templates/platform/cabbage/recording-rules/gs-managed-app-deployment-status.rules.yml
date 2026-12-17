@@ -1,9 +1,10 @@
+{{- if include "prometheus-rules.enabled" . -}}
 ## Cabbage is the only user of those recording rules
 apiVersion: monitoring.coreos.com/v1
 kind: PrometheusRule
 metadata:
   labels:
-    {{- include "labels.common" . | nindent 4 }}
+    {{- include "prometheus-rules.labels.common" . | nindent 4 }}
   name: gs-managed-app-deployment-status.recording.rules
   namespace: {{ .Values.namespace }}
 spec:
@@ -53,3 +54,4 @@ spec:
           * on (cluster_id, cluster_type, pod, namespace, deployment) group_left ()
             kube_deployment_labels{namespace="envoy-gateway-system", label_app_kubernetes_io_component="proxy", label_app_kubernetes_io_name="envoy"}
       record: envoy_proxy_deployment_status_replicas_unavailable
+{{- end }}

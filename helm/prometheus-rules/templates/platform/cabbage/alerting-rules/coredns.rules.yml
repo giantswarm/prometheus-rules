@@ -1,9 +1,10 @@
+{{- if include "prometheus-rules.enabled" . -}}
 apiVersion: monitoring.coreos.com/v1
 kind: PrometheusRule
 metadata:
   creationTimestamp: null
   labels:
-    {{- include "labels.common" . | nindent 4 }}
+    {{- include "prometheus-rules.labels.common" . | nindent 4 }}
   name: coredns.rules
   namespace: {{ .Values.namespace  }}
 spec:
@@ -66,3 +67,4 @@ spec:
       annotations:
         description: '{{`CoreDNS HPA {{ $labels.namespace }}/{{ or $labels.horizontalpodautoscaler $labels.hpa }} has been at its maximum replica count for over 2h.`}}'
         runbook_url: https://intranet.giantswarm.io/docs/support-and-ops/runbooks/coredns-max-replicas/
+{{- end }}

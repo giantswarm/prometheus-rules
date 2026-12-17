@@ -1,0 +1,90 @@
+---
+rule_files:
+  - monitoring-pipeline.rules.yml
+
+evaluation_interval: 10m
+
+tests:
+  # Test the "had targets before" memory of the scrape pools and the jobs.
+  - interval: 10m
+    input_series:
+      # Two monitoring agent instances split the pool: one reports 0 targets, the other 3. The pool has targets.
+      - series: 'prometheus_target_scrape_pool_targets{job="alloy-metrics", namespace="kube-system", instance="alloy-metrics-0", component_id="prometheus.operator.servicemonitors.default", scrape_job="serviceMonitor/monitoring/split/0", installation="testinst", cluster_id="testinst", provider="capa", pipeline="testing"}'
+        values: "0x1100"
+      - series: 'prometheus_target_scrape_pool_targets{job="alloy-metrics", namespace="kube-system", instance="alloy-metrics-1", component_id="prometheus.operator.servicemonitors.default", scrape_job="serviceMonitor/monitoring/split/0", installation="testinst", cluster_id="testinst", provider="capa", pipeline="testing"}'
+        values: "3x1100"
+      # Pool with targets for 1h, then 0 targets.
+      - series: 'prometheus_target_scrape_pool_targets{job="alloy-metrics", namespace="kube-system", instance="alloy-metrics-0", component_id="prometheus.operator.servicemonitors.default", scrape_job="serviceMonitor/monitoring/lost/0", installation="testinst", cluster_id="testinst", provider="capa", pipeline="testing"}'
+        values: "2x6 0x1100"
+      # Pool with targets for 1h, then no series at all.
+      - series: 'prometheus_target_scrape_pool_targets{job="alloy-metrics", namespace="kube-system", instance="alloy-metrics-0", component_id="prometheus.operator.servicemonitors.default", scrape_job="serviceMonitor/monitoring/vanished/0", installation="testinst", cluster_id="testinst", provider="capa", pipeline="testing"}'
+        values: "2x6"
+      # Pool that never had targets: no memory.
+      - series: 'prometheus_target_scrape_pool_targets{job="alloy-metrics", namespace="kube-system", instance="alloy-metrics-0", component_id="prometheus.operator.servicemonitors.default", scrape_job="serviceMonitor/monitoring/never/0", installation="testinst", cluster_id="testinst", provider="capa", pipeline="testing"}'
+        values: "0x1100"
+      # Pool of another Prometheus, without component_id: no memory.
+      - series: 'prometheus_target_scrape_pool_targets{job="prometheus", namespace="example-prometheus", scrape_job="serviceMonitor/monitoring/other/0", installation="testinst", cluster_id="testinst", provider="capa", pipeline="testing"}'
+        values: "2x1100"
+      # Job with one up target and one down target: the job has an up target.
+      - series: 'up{job="partial", instance="10.0.0.1:8080", installation="testinst", cluster_id="testinst", provider="capa", pipeline="testing"}'
+        values: "1x1100"
+      - series: 'up{job="partial", instance="10.0.0.2:8080", installation="testinst", cluster_id="testinst", provider="capa", pipeline="testing"}'
+        values: "0x1100"
+      # Job up for 1h, then down.
+      - series: 'up{job="lost", instance="10.0.0.3:8080", installation="testinst", cluster_id="testinst", provider="capa", pipeline="testing"}'
+        values: "1x6 0x1100"
+      # Job that was never up: no memory.
+      - series: 'up{job="never", instance="10.0.0.4:8080", installation="testinst", cluster_id="testinst", provider="capa", pipeline="testing"}'
+        values: "0x1100"
+    promql_expr_test:
+      # The memory records the last evaluation time with targets.
+      - expr: giantswarm:observability:monitoring:scrape_pool_last_with_targets:timestamp_seconds
+        eval_time: 1h
+        exp_samples:
+          - labels: 'giantswarm:observability:monitoring:scrape_pool_last_with_targets:timestamp_seconds{component_id="prometheus.operator.servicemonitors.default", scrape_job="serviceMonitor/monitoring/split/0", installation="testinst", cluster_id="testinst", provider="capa", pipeline="testing"}'
+            value: 3600
+          - labels: 'giantswarm:observability:monitoring:scrape_pool_last_with_targets:timestamp_seconds{component_id="prometheus.operator.servicemonitors.default", scrape_job="serviceMonitor/monitoring/lost/0", installation="testinst", cluster_id="testinst", provider="capa", pipeline="testing"}'
+            value: 3600
+          - labels: 'giantswarm:observability:monitoring:scrape_pool_last_with_targets:timestamp_seconds{component_id="prometheus.operator.servicemonitors.default", scrape_job="serviceMonitor/monitoring/vanished/0", installation="testinst", cluster_id="testinst", provider="capa", pipeline="testing"}'
+            value: 3600
+      # After 4 days, the lost and vanished pools keep the time they last had targets.
+      - expr: giantswarm:observability:monitoring:scrape_pool_last_with_targets:timestamp_seconds
+        eval_time: 4d
+        exp_samples:
+          - labels: 'giantswarm:observability:monitoring:scrape_pool_last_with_targets:timestamp_seconds{component_id="prometheus.operator.servicemonitors.default", scrape_job="serviceMonitor/monitoring/split/0", installation="testinst", cluster_id="testinst", provider="capa", pipeline="testing"}'
+            value: 345600
+          - labels: 'giantswarm:observability:monitoring:scrape_pool_last_with_targets:timestamp_seconds{component_id="prometheus.operator.servicemonitors.default", scrape_job="serviceMonitor/monitoring/lost/0", installation="testinst", cluster_id="testinst", provider="capa", pipeline="testing"}'
+            value: 3600
+          - labels: 'giantswarm:observability:monitoring:scrape_pool_last_with_targets:timestamp_seconds{component_id="prometheus.operator.servicemonitors.default", scrape_job="serviceMonitor/monitoring/vanished/0", installation="testinst", cluster_id="testinst", provider="capa", pipeline="testing"}'
+            value: 3600
+      # The memory is kept until 7 days after the pool last had targets.
+      - expr: giantswarm:observability:monitoring:scrape_pool_last_with_targets:timestamp_seconds{scrape_job="serviceMonitor/monitoring/lost/0"}
+        eval_time: 7d50m
+        exp_samples:
+          - labels: 'giantswarm:observability:monitoring:scrape_pool_last_with_targets:timestamp_seconds{component_id="prometheus.operator.servicemonitors.default", scrape_job="serviceMonitor/monitoring/lost/0", installation="testinst", cluster_id="testinst", provider="capa", pipeline="testing"}'
+            value: 3600
+      # The memory is dropped 7 days after the pool last had targets.
+      - expr: giantswarm:observability:monitoring:scrape_pool_last_with_targets:timestamp_seconds
+        eval_time: 7d1h
+        exp_samples:
+          - labels: 'giantswarm:observability:monitoring:scrape_pool_last_with_targets:timestamp_seconds{component_id="prometheus.operator.servicemonitors.default", scrape_job="serviceMonitor/monitoring/split/0", installation="testinst", cluster_id="testinst", provider="capa", pipeline="testing"}'
+            value: 608400
+      - expr: giantswarm:observability:monitoring:job_last_with_up_target:timestamp_seconds
+        eval_time: 1h
+        exp_samples:
+          - labels: 'giantswarm:observability:monitoring:job_last_with_up_target:timestamp_seconds{job="partial", installation="testinst", cluster_id="testinst", provider="capa", pipeline="testing"}'
+            value: 3600
+          - labels: 'giantswarm:observability:monitoring:job_last_with_up_target:timestamp_seconds{job="lost", installation="testinst", cluster_id="testinst", provider="capa", pipeline="testing"}'
+            value: 3600
+      - expr: giantswarm:observability:monitoring:job_last_with_up_target:timestamp_seconds
+        eval_time: 4d
+        exp_samples:
+          - labels: 'giantswarm:observability:monitoring:job_last_with_up_target:timestamp_seconds{job="partial", installation="testinst", cluster_id="testinst", provider="capa", pipeline="testing"}'
+            value: 345600
+          - labels: 'giantswarm:observability:monitoring:job_last_with_up_target:timestamp_seconds{job="lost", installation="testinst", cluster_id="testinst", provider="capa", pipeline="testing"}'
+            value: 3600
+      - expr: giantswarm:observability:monitoring:job_last_with_up_target:timestamp_seconds
+        eval_time: 7d1h
+        exp_samples:
+          - labels: 'giantswarm:observability:monitoring:job_last_with_up_target:timestamp_seconds{job="partial", installation="testinst", cluster_id="testinst", provider="capa", pipeline="testing"}'
+            value: 608400

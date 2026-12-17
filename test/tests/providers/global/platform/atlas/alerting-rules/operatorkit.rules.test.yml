@@ -15,6 +15,9 @@ tests:
       # chart-operator: one error every 5 minutes, below the threshold. No alert.
       - series: 'operatorkit_controller_error_total{cluster_id="testinst", installation="testinst", namespace="giantswarm", pipeline="testing", pod="chart-operator-7c6b5d4f3-klmno", provider="capa"}'
         values: "0+0.2x60"
+      # cluster-apps-operator: one error per minute. The pod pattern does not match it. No alert.
+      - series: 'operatorkit_controller_error_total{cluster_id="testinst", installation="testinst", namespace="giantswarm", pipeline="testing", pod="cluster-apps-operator-7d9f8c6b5-uvwxy", provider="capa"}'
+        values: "0+1x60"
     alert_rule_test:
       # Inside the `for` window
       - alertname: OperatorkitErrorRateTooHighHoneybadger

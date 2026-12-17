@@ -18,6 +18,7 @@ spec:
       for: 1h
       labels:
         area: platform
+        cancel_if_observability_storage_repeatedly_low: "true"
         cancel_if_outside_working_hours: "true"
         severity: page
         team: atlas
@@ -37,6 +38,7 @@ spec:
       labels:
         area: platform
         cancel_if_outside_working_hours: "true"
+        inhibit_observability_storage_repeatedly_low: "true"
         severity: page
         team: atlas
         topic: observability

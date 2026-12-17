@@ -1,0 +1,25 @@
+# Falco sends its security metrics, falcosecurity_falco_rules_matches_total among them, to the
+# giantswarm_security_default tenant only (falco-app serviceMonitors.securityTenant). This rule is
+# loaded into the giantswarm tenant like every other rule here, and the
+# monitoring.grafana.com/source_tenants annotation makes the Mimir ruler run its queries against
+# the security tenant instead. The recorded series land in the giantswarm tenant, where
+# aggregation:falco_events in platform/atlas/recording-rules/grafana-cloud.rules.yml reads them
+# for Grafana Cloud.
+# It carries no giantswarm.io/remote-write-target label on purpose: the mimir-to-grafana-cloud
+# Prometheus reads only the giantswarm tenant, so it must not evaluate this rule itself.
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  annotations:
+    monitoring.grafana.com/source_tenants: giantswarm_security_default
+  labels:
+    {{- include "labels.common" . | nindent 4 }}
+  name: falco.recording.rules
+  namespace: {{ .Values.namespace  }}
+spec:
+  groups:
+  - name: falco.recording
+    rules:
+    # Matches per Falco rule and cluster; per-node, per-pod and tag_* labels are dropped.
+    - expr: sum by (cluster_id, cluster_type, customer, installation, pipeline, provider, region, priority, rule_name) (falcosecurity_falco_rules_matches_total)
+      record: cluster_rule:falcosecurity_falco_rules_matches_total:sum

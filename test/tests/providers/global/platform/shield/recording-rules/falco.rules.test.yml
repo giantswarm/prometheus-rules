@@ -1,0 +1,26 @@
+---
+rule_files:
+  - falco.rules.yml
+
+tests:
+  # Two Falco pods on two nodes match the same rule; the recorded series sums them per cluster and
+  # drops the scrape, node and tag_* labels.
+  - interval: 1m
+    input_series:
+      - series: 'falcosecurity_falco_rules_matches_total{rule_name="Write below etc", priority="3", source="syscall", tag_filesystem="true", node="node-a", pod="falco-aaaaa", instance="10.0.0.1:8765", job="falco-metrics", namespace="kube-system", installation="testinst", cluster_id="testinst", cluster_type="management_cluster", customer="giantswarm", pipeline="testing", provider="capa", region="eu-central-1"}'
+        values: "1+1x10"
+      - series: 'falcosecurity_falco_rules_matches_total{rule_name="Write below etc", priority="3", source="syscall", tag_filesystem="true", node="node-b", pod="falco-bbbbb", instance="10.0.0.2:8765", job="falco-metrics", namespace="kube-system", installation="testinst", cluster_id="testinst", cluster_type="management_cluster", customer="giantswarm", pipeline="testing", provider="capa", region="eu-central-1"}'
+        values: "5x10"
+      - series: 'falcosecurity_falco_rules_matches_total{rule_name="Change thread namespace", priority="5", source="syscall", tag_process="true", node="node-a", pod="falco-aaaaa", instance="10.0.0.1:8765", job="falco-metrics", namespace="kube-system", installation="testinst", cluster_id="testinst", cluster_type="management_cluster", customer="giantswarm", pipeline="testing", provider="capa", region="eu-central-1"}'
+        values: "7x10"
+    promql_expr_test:
+      - expr: cluster_rule:falcosecurity_falco_rules_matches_total:sum{rule_name="Write below etc"}
+        eval_time: 5m
+        exp_samples:
+          - labels: 'cluster_rule:falcosecurity_falco_rules_matches_total:sum{rule_name="Write below etc", priority="3", installation="testinst", cluster_id="testinst", cluster_type="management_cluster", customer="giantswarm", pipeline="testing", provider="capa", region="eu-central-1"}'
+            value: 11
+      - expr: count(cluster_rule:falcosecurity_falco_rules_matches_total:sum)
+        eval_time: 5m
+        exp_samples:
+          - labels: '{}'
+            value: 2

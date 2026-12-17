@@ -1,0 +1,98 @@
+---
+rule_files:
+  - agent-platform-usage.rules.yml
+
+# The rule group runs every 5m; the recorded samples only add up to the
+# counters' growth when they are evaluated at that interval.
+evaluation_interval: 5m
+
+tests:
+  # Three gateway pods over 30 minutes, scraped every minute:
+  # - pod a: grows by 10 a minute from 0, 300 in all;
+  # - pod b: born at 12m holding 7 (its first call), grows by 1 a minute to 25;
+  #   it has the same labels as pod a but the pod, so both sum into one series;
+  # - pod c (another agent): grows to 150, restarts at 16m from 3, ends at 143,
+  #   a growth of 150 + 143 = 293.
+  # Summed over the window, the recorded samples are the exact growth, the
+  # born series' first value and the restart included (increase() would drop
+  # pod b's 7 and extrapolate the rest).
+  - interval: 1m
+    input_series:
+      - series: 'agentgateway_gen_ai_client_cost_usd_total{cluster_id="testinst", installation="testinst", namespace="agent-platform", agent_namespace="org-a", agent="a", user="u", gen_ai_response_model="m", pod="gw-a", instance="10.0.0.1:15020"}'
+        values: "0+10x30"
+      - series: 'agentgateway_gen_ai_client_cost_usd_total{cluster_id="testinst", installation="testinst", namespace="agent-platform", agent_namespace="org-a", agent="a", user="u", gen_ai_response_model="m", pod="gw-b", instance="10.0.0.2:15020"}'
+        values: "_x12 7+1x18"
+      - series: 'agentgateway_gen_ai_client_cost_usd_total{cluster_id="testinst", installation="testinst", namespace="agent-platform", agent_namespace="org-a", agent="c", user="u", gen_ai_response_model="m", pod="gw-c", instance="10.0.0.3:15020"}'
+        values: "0+10x15 3+10x14"
+    promql_expr_test:
+      - expr: sum_over_time(agentgateway:gen_ai_client_cost_usd:increase5m[30m])
+        eval_time: 30m
+        exp_samples:
+          - labels: '{cluster_id="testinst", installation="testinst", namespace="agent-platform", agent_namespace="org-a", agent="a", user="u", gen_ai_response_model="m"}'
+            value: 325
+          - labels: '{cluster_id="testinst", installation="testinst", namespace="agent-platform", agent_namespace="org-a", agent="c", user="u", gen_ai_response_model="m"}'
+            value: 293
+      # One evaluation's sample: pod a's 50 and pod b's 5 in the last 5 minutes.
+      - expr: agentgateway:gen_ai_client_cost_usd:increase5m{agent="a"}
+        eval_time: 30m
+        exp_samples:
+          - labels: 'agentgateway:gen_ai_client_cost_usd:increase5m{cluster_id="testinst", installation="testinst", namespace="agent-platform", agent_namespace="org-a", agent="a", user="u", gen_ai_response_model="m"}'
+            value: 55
+      - expr: agentgateway:usage_recording:heartbeat
+        eval_time: 30m
+        exp_samples:
+          - labels: 'agentgateway:usage_recording:heartbeat'
+            value: 1
+
+  # Histogram buckets keep le; requests keep only the inference listener.
+  - interval: 1m
+    input_series:
+      - series: 'agentgateway_gen_ai_server_request_duration_bucket{installation="testinst", agent="a", le="1", pod="gw-a", instance="10.0.0.1:15020"}'
+        values: "0+2x30"
+      - series: 'agentgateway_gen_ai_server_request_duration_bucket{installation="testinst", agent="a", le="+Inf", pod="gw-a", instance="10.0.0.1:15020"}'
+        values: "0+3x30"
+      - series: 'agentgateway_requests_total{installation="testinst", listener="llm", status="200", pod="gw-a", instance="10.0.0.1:15020"}'
+        values: "0+1x30"
+      - series: 'agentgateway_requests_total{installation="testinst", listener="mcp", status="200", pod="gw-a", instance="10.0.0.1:15020"}'
+        values: "0+100x30"
+    promql_expr_test:
+      - expr: sum_over_time(agentgateway:gen_ai_server_request_duration_bucket:increase5m[30m])
+        eval_time: 30m
+        exp_samples:
+          - labels: '{installation="testinst", agent="a", le="1"}'
+            value: 60
+          - labels: '{installation="testinst", agent="a", le="+Inf"}'
+            value: 90
+      - expr: sum_over_time(agentgateway:llm_requests:increase5m[30m])
+        eval_time: 30m
+        exp_samples:
+          - labels: '{installation="testinst", listener="llm", status="200"}'
+            value: 30
+
+  # What an instant read would lose or double:
+  # - pod d ends at 9m holding 90: all of its growth counts, not the 50 up to
+  #   the evaluation at 5m;
+  # - pod e misses its scrapes at 10m and 20m, evaluations: 300 in all;
+  # - pod f holds 1000 before it goes, is gone for 70 minutes and comes back
+  #   at 1000, growing by 100: only the 100 counts, not its 1100.
+  - interval: 1m
+    input_series:
+      - series: 'agentgateway_gen_ai_client_token_usage_sum{installation="testinst", agent="d", pod="gw-d", instance="10.0.0.4:15020"}'
+        values: "0+10x9 stale"
+      - series: 'agentgateway_gen_ai_client_token_usage_sum{installation="testinst", agent="e", pod="gw-e", instance="10.0.0.5:15020"}'
+        values: "0+10x9 _ 110+10x8 _ 210+10x9"
+      - series: 'agentgateway_gen_ai_client_token_usage_sum{installation="testinst", agent="f", pod="gw-f", instance="10.0.0.6:15020"}'
+        values: "1000x10 _x70 1000+10x10"
+    promql_expr_test:
+      - expr: sum_over_time(agentgateway:gen_ai_client_token_usage_sum:increase5m{agent=~"d|e"}[30m])
+        eval_time: 30m
+        exp_samples:
+          - labels: '{installation="testinst", agent="d"}'
+            value: 90
+          - labels: '{installation="testinst", agent="e"}'
+            value: 300
+      - expr: sum_over_time(agentgateway:gen_ai_client_token_usage_sum:increase5m{agent="f"}[90m])
+        eval_time: 95m
+        exp_samples:
+          - labels: '{installation="testinst", agent="f"}'
+            value: 100

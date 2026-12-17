@@ -1,7 +1,15 @@
+# Falco sends falcosecurity_falco_rules_matches_total to the giantswarm_security_default tenant only
+# (falco-app serviceMonitors.securityTenant). These alerts stay in the giantswarm tenant, so they
+# reach the giantswarm Alertmanager configuration, and the monitoring.grafana.com/source_tenants
+# annotation makes the Mimir ruler run their queries against the security tenant.
+# The counter has no labels for the pod that triggered a rule: only the node it ran on. The Falco
+# pod's own labels (pod, instance) and the tag_* labels are summed away, so a restarted Falco pod
+# does not open a second alert.
 apiVersion: monitoring.coreos.com/v1
 kind: PrometheusRule
 metadata:
-  creationTimestamp: null
+  annotations:
+    monitoring.grafana.com/source_tenants: giantswarm_security_default
   labels:
     {{- include "labels.common" . | nindent 4 }}
   name: falco.rules
@@ -12,11 +20,9 @@ spec:
     rules:
     - alert: FalcoCriticalAlertFiring
       annotations:
-        description: |-
-          {{`{{ if eq $labels.k8s_pod_name "<NA>" }}The Falco rule {{ $labels.rule }} was triggered on the node {{ $labels.hostname }}.
-          {{else}}Pod {{ $labels.k8s_ns_name }}/{{ $labels.k8s_pod_name }} triggered the Falco rule {{ $labels.rule }} on the node {{ $labels.hostname }}.{{ end }}`}}
+        description: '{{`The Falco rule {{ $labels.rule_name }} was triggered on the node {{ $labels.node }} of the cluster {{ $labels.cluster_id }}.`}}'
         runbook_url: https://intranet.giantswarm.io/docs/support-and-ops/runbooks/falco-alert/
-      expr: increase(falco_events{priority=~"0|1|2|3"}[10m] ) > 0
+      expr: sum by (cluster_id, cluster_type, customer, installation, organization, pipeline, provider, region, node, priority, rule_name) (increase(falcosecurity_falco_rules_matches_total{priority=~"0|1|2|3"}[10m])) > 0
       labels:
         area: platform
         cancel_if_outside_working_hours: "true"
@@ -25,11 +31,9 @@ spec:
         topic: security
     - alert: FalcoMediumAlertFiring
       annotations:
-        description: |-
-          {{`{{ if eq $labels.k8s_pod_name "<NA>" }}The Falco rule {{ $labels.rule }} was triggered on the node {{ $labels.hostname }}.
-          {{else}}Pod {{ $labels.k8s_ns_name }}/{{ $labels.k8s_pod_name }} triggered the Falco rule {{ $labels.rule }} on the node {{ $labels.hostname }}.{{ end }}`}}
+        description: '{{`The Falco rule {{ $labels.rule_name }} was triggered on the node {{ $labels.node }} of the cluster {{ $labels.cluster_id }}.`}}'
         runbook_url: https://intranet.giantswarm.io/docs/support-and-ops/runbooks/falco-alert/
-      expr: increase(falco_events{priority=~"4|5"}[10m] ) > 0
+      expr: sum by (cluster_id, cluster_type, customer, installation, organization, pipeline, provider, region, node, priority, rule_name) (increase(falcosecurity_falco_rules_matches_total{priority=~"4|5"}[10m])) > 0
       labels:
         area: platform
         severity: notify
@@ -37,11 +41,9 @@ spec:
         topic: security
     - alert: FalcoInformationalAlert
       annotations:
-        description: |-
-          {{`{{ if eq $labels.k8s_pod_name "<NA>" }}The Falco rule {{ $labels.rule }} was triggered on the node {{ $labels.hostname }}.
-          {{else}}Pod {{ $labels.k8s_ns_name }}/{{ $labels.k8s_pod_name }} triggered the Falco rule {{ $labels.rule }} on the node {{ $labels.hostname }}.{{ end }}`}}
+        description: '{{`The Falco rule {{ $labels.rule_name }} was triggered on the node {{ $labels.node }} of the cluster {{ $labels.cluster_id }}.`}}'
         runbook_url: https://intranet.giantswarm.io/docs/support-and-ops/runbooks/falco-alert/
-      expr: increase(falco_events{priority="6"}[10m] ) > 0
+      expr: sum by (cluster_id, cluster_type, customer, installation, organization, pipeline, provider, region, node, priority, rule_name) (increase(falcosecurity_falco_rules_matches_total{priority="6"}[10m])) > 0
       labels:
         area: platform
         severity: notify
@@ -49,11 +51,9 @@ spec:
         topic: security
     - alert: FalcoXZBackdoorAlert
       annotations:
-        description: |-
-          {{`{{ if eq $labels.k8s_pod_name "<NA>" }}The Falco rule {{ $labels.rule }} was triggered on the node {{ $labels.hostname }}.
-          {{else}}Pod {{ $labels.k8s_ns_name }}/{{ $labels.k8s_pod_name }} triggered the Falco rule {{ $labels.rule }} on the node {{ $labels.hostname }}.{{ end }}`}}
+        description: '{{`The Falco rule {{ $labels.rule_name }} was triggered on the node {{ $labels.node }} of the cluster {{ $labels.cluster_id }}.`}}'
         runbook_url: https://intranet.giantswarm.io/docs/support-and-ops/runbooks/falco-alert/
-      expr: falco_events{rule="Backdoored library loaded into SSHD (CVE-2024-3094)"} > 0
+      expr: sum by (cluster_id, cluster_type, customer, installation, organization, pipeline, provider, region, node, priority, rule_name) (falcosecurity_falco_rules_matches_total{rule_name="Backdoored library loaded into SSHD (CVE-2024-3094)"}) > 0
       labels:
         area: platform
         severity: notify

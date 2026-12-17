@@ -221,3 +221,50 @@ tests:
             exp_annotations:
               description: "More than 25% of the Ingress Controller replicas of internal-ingress-nginx-app-controller-metrics in namespace ingress-controllers are down (internal-ingress-nginx-app-controller-x is one of them)."
               runbook_url: "https://intranet.giantswarm.io/docs/support-and-ops/runbooks/managed-app-nginx-ic/"
+
+  # IngressControllerConfigReloadRateTooHigh: a short deploy burst must NOT page.
+  # Modelled on deu02 2026-10-16: ~180 reloads in 15 minutes, then quiet. With the old
+  # rate[60m] window this held the expression above 1/min for ~65 minutes and paged;
+  # with rate[15m] it falls back below 1/min ~15 minutes after the burst, well inside for: 45m.
+  - interval: 1m
+    input_series:
+      - series: 'nginx_ingress_controller_success{cluster_id="demo01", installation="testinst", pipeline="testing", provider="capa", namespace="ingress-controllers", controller_class="k8s.io/ingress-nginx", controller_pod="ingress-nginx-app-controller-abc-pod01"}'
+        values: "0+0x30 0+12x15 180+0x135"
+    alert_rule_test:
+      - alertname: IngressControllerConfigReloadRateTooHigh
+        eval_time: 45m
+      - alertname: IngressControllerConfigReloadRateTooHigh
+        eval_time: 75m
+      - alertname: IngressControllerConfigReloadRateTooHigh
+        eval_time: 100m
+      - alertname: IngressControllerConfigReloadRateTooHigh
+        eval_time: 180m
+
+  # IngressControllerConfigReloadRateTooHigh: a sustained reload loop (2 reloads/min) pages
+  # once it has been above 1/min for the 45m for-window.
+  - interval: 1m
+    input_series:
+      - series: 'nginx_ingress_controller_success{cluster_id="demo01", installation="testinst", pipeline="testing", provider="capa", namespace="ingress-controllers", controller_class="k8s.io/ingress-nginx", controller_pod="ingress-nginx-app-controller-abc-pod01"}'
+        values: "0+2x180"
+    alert_rule_test:
+      # inside the for-window: not yet firing
+      - alertname: IngressControllerConfigReloadRateTooHigh
+        eval_time: 30m
+      - alertname: IngressControllerConfigReloadRateTooHigh
+        eval_time: 60m
+        exp_alerts:
+          - exp_labels:
+              area: platform
+              severity: page
+              team: octopus
+              topic: ingress
+              cancel_if_outside_working_hours: "false"
+              cluster_id: demo01
+              installation: testinst
+              pipeline: testing
+              provider: capa
+              namespace: ingress-controllers
+              controller_class: k8s.io/ingress-nginx
+            exp_annotations:
+              description: "Ingress Controller k8s.io/ingress-nginx in cluster demo01 is reloading its config too often (2.0 reloads/min over the last 15 minutes, sustained for 45 minutes)."
+              runbook_url: "https://intranet.giantswarm.io/docs/support-and-ops/runbooks/managed-app-nginx-ic/"

@@ -17,6 +17,7 @@ spec:
     # kube-controller-manager and kube-scheduler are expected only on clusters with control-plane nodes.
     # Managed and hosted control planes (EKS, AKS, GKE, Kamaji) have none, so they are skipped.
     # The 1h `for` covers a new cluster, where the control-plane targets can appear after the ServiceMonitors.
+    # Known limit: a job whose `up` series appear at least once per hour never fires, because each appearance resets the `for`.
     - alert: ControlPlaneJobNotScraped
       annotations:
         __dashboardUid__: alloy-metrics-targets

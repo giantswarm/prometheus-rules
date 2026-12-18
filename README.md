@@ -187,7 +187,7 @@ To achieve such a test, you should do like [`MimirToGrafanaCloudExporterMissingD
 
 * [PromQL cheatsheet](https://promlabs.com/promql-cheat-sheet/)
 * [Promlens](https://demo.promlens.com/) - explain promql queries
-* [Awesome prometheus alerts](https://awesome-prometheus-alerts.grep.to/) - library of queries
+* [Awesome prometheus alerts](https://samber.github.io/awesome-prometheus-alerts/) - library of queries
 
 ### Alert routing
 

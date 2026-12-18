@@ -14,9 +14,11 @@ spec:
             description: |-
               {{`No DNS-zone for cluster {{ $labels.exported_namespace}}/{{ $labels.name }} got created yet. Check dns-operator-azure logs in installation/{{ $labels.installation}}.`}}
             runbook_url: https://intranet.giantswarm.io/docs/support-and-ops/runbooks/dns-operator-azure/
+          # The join leaves out cluster_id: capi_* series carry the workload cluster's cluster_id,
+          # while the zone series carry the cluster_id of the management cluster that scrapes dns-operator-azure.
           expr: |-
             capi_cluster_status_phase{phase="Provisioned"}
-            unless on (cluster_id, name)
+            unless on (installation, name)
             label_replace(dns_operator_azure_zone_info{type="public"}, "name", "$1", "resource_group", "(.+)")
           for: 30m
           labels:

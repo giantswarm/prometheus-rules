@@ -185,6 +185,32 @@ spec:
         severity: page
         team: octopus
         topic: cilium
+    - alert: CiliumNodeIPAMMinAllocateUnset
+      annotations:
+        description: '{{`Node {{ $labels.name }} on {{ $labels.installation }}/{{ $labels.cluster_id }} runs with Cilium''s default IP pre-allocation: its cilium-agent started without a CiliumNodeConfig.`}}'
+        runbook_url: https://intranet.giantswarm.io/docs/support-and-ops/runbooks/cilium-troubleshooting/
+      # In ENI mode the cilium-agent writes min-allocate from the CiliumNodeConfig into its
+      # CiliumNode when it starts. Without one the node starts with a single /28 and its first
+      # pods fail with "all CIDR ranges are exhausted" until the operator allocates more.
+      # The agent reads the CiliumNodeConfigs only at startup, so a node misses them when it
+      # starts before cilium-extensions is installed or before Karpenter labels it.
+      # Restarting the agent on the node fixes it.
+      # Only on clusters with CiliumNodeConfigs, so clusters that don't use them stay quiet.
+      # Looking back 10m so a kube-state-metrics restart doesn't resolve and reopen the alert.
+      # Not an outage, pods get IPs eventually, so a ticket.
+      expr: |-
+        max by (cluster_id, cluster_type, installation, pipeline, provider, name) (
+          max_over_time(kube_cilium_node_ipam_min_allocate{provider="eks"}[10m])
+        ) == 0
+        and on (cluster_id, installation)
+        max by (cluster_id, installation) (max_over_time(kube_cilium_nodeconfig_info[10m]))
+      for: 30m
+      labels:
+        area: platform
+        cancel_if_kube_state_metrics_down: "true"
+        severity: ticket
+        team: octopus
+        topic: cilium
     - alert: CiliumHubbleTLSCertificateWillExpireSoon
       annotations:
         description: '{{`Hubble TLS certificate {{ $labels.secretkey }} in Secret {{ $labels.exported_namespace }}/{{ $labels.name }} on {{ $labels.installation }}/{{ $labels.cluster_id }} expires in less than 30 days.`}}'

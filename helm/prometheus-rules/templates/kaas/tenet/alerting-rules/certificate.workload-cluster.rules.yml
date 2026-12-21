@@ -27,7 +27,9 @@ spec:
       annotations:
         description: '{{`Certificate metrics are missing for cluster {{ $labels.cluster_id }}.`}}'
         runbook_url: https://intranet.giantswarm.io/docs/support-and-ops/runbooks/absent-metrics/
-      expr: max(up{cluster_id!="", cluster_type="workload_cluster"}) by (cluster_id, installation, pipeline, provider) unless on (cluster_id) count (cert_exporter_not_after{cluster_type="workload_cluster"}) by (cluster_id, installation, pipeline, provider) > 0
+      # EKS is excluded: cluster-eks disables the cert-exporter daemonset because AWS manages the
+      # control plane, so cert_exporter_not_after never exists there.
+      expr: max(up{cluster_id!="", cluster_type="workload_cluster", provider!="eks"}) by (cluster_id, installation, pipeline, provider) unless on (cluster_id) count (cert_exporter_not_after{cluster_type="workload_cluster"}) by (cluster_id, installation, pipeline, provider) > 0
       for: 30m
       labels:
         area: kaas

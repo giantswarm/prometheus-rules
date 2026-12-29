@@ -18,10 +18,9 @@
     - [`Absent` function](#absent-function)
     - [Useful links](#useful-links)
   - [Alert routing](#alert-routing)
-    - [PagerDuty routing](#pagerduty-routing)
     - [Inhibitions](#inhibitions)
   - [Recording rules](#recording-rules)
-- [Mixins management](#mixins)
+- [Mixins management](#mixins-management)
   - [kubernetes-mixins](#kubernetes-mixins)
   - [mimir-mixins](#mimir-mixins)
   - [loki-mixins](#loki-mixins)
@@ -188,7 +187,7 @@ To achieve such a test, you should do like [`MimirToGrafanaCloudExporterMissingD
 
 * [PromQL cheatsheet](https://promlabs.com/promql-cheat-sheet/)
 * [Promlens](https://demo.promlens.com/) - explain promql queries
-* [Awesome prometheus alerts](https://awesome-prometheus-alerts.grep.to/) - library of queries
+* [Awesome prometheus alerts](https://samber.github.io/awesome-prometheus-alerts/) - library of queries
 
 ### Alert routing
 
@@ -232,7 +231,7 @@ To update `kubernetes-mixins` recording rules:
 
 * Follow the instructions in [giantswarm-kubernetes-mixin](https://github.com/giantswarm/giantswarm-kubernetes-mixin)
 * Run `./scripts/sync-kube-mixin.sh (?my-fancy-branch-or-tag)` to update the `helm/prometheus-rules/templates/shared/recording-rules/kubernetes-mixins.rules.yml` folder
-* Make sure to update [grafana dashboards](https://github.com/giantswarm/dashboards/tree/master/helm/dashboards/dashboards/mixin)
+* Make sure to update [grafana dashboards](https://github.com/giantswarm/dashboards/tree/main/helm/dashboards/charts/kubernetes/dashboards/Shared%20Org/Kubernetes/Mixin)
 
 #### mimir-mixins
 

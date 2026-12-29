@@ -1,0 +1,38 @@
+---
+rule_files:
+  - certificate.workload-cluster.rules.yml
+
+tests:
+  # ClusterCertificateExpirationMetricsMissing
+  - interval: 1m
+    input_series:
+      # CAPA cluster without node certificate metrics: alerts.
+      - series: 'up{cluster_id="capa1", cluster_type="workload_cluster", installation="testinst", pipeline="testing", provider="capa"}'
+        values: "1x60"
+      # CAPA cluster with node certificate metrics: does not alert.
+      - series: 'up{cluster_id="capa2", cluster_type="workload_cluster", installation="testinst", pipeline="testing", provider="capa"}'
+        values: "1x60"
+      - series: 'cert_exporter_not_after{cluster_id="capa2", cluster_type="workload_cluster", installation="testinst", pipeline="testing", provider="capa", path="/etc/kubernetes/ssl/apiserver.crt"}'
+        values: "1x60"
+      # EKS cluster: the cert-exporter daemonset is disabled, so the metric never exists. Does not alert.
+      - series: 'up{cluster_id="eks1", cluster_type="workload_cluster", installation="testinst", pipeline="testing", provider="eks"}'
+        values: "1x60"
+    alert_rule_test:
+      - alertname: ClusterCertificateExpirationMetricsMissing
+        eval_time: 20m
+      - alertname: ClusterCertificateExpirationMetricsMissing
+        eval_time: 40m
+        exp_alerts:
+          - exp_labels:
+              area: kaas
+              cancel_if_outside_working_hours: "true"
+              cluster_id: capa1
+              installation: testinst
+              pipeline: testing
+              provider: capa
+              severity: page
+              team: octopus
+              topic: security
+            exp_annotations:
+              description: "Certificate metrics are missing for cluster capa1."
+              runbook_url: https://intranet.giantswarm.io/docs/support-and-ops/runbooks/absent-metrics/

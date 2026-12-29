@@ -24,14 +24,18 @@ spec:
     # they notify only and carry no `all_pipelines`, because the all-pipelines
     # PagerDuty routes match any severity and would page on a notify.
     #
-    # Ownership is derived from the metric, not hardcoded: team-stamper copies
-    # the chart's `io.giantswarm.application.team` annotation onto every
-    # HelmRelease as `application.giantswarm.io/team`, and flux-ksm exposes it
-    # as the `team` label of `gotk_resource_info`. Every HelmRelease rendered by
-    # the agent-platform meta chart (agentgateway, kagent,
-    # agent-platform-connectivity, agent-platform-mcps, muster, klaus-gateway,
-    # valkey, dicebear) and the stand-alone ones in flux-giantswarm (tunnelport,
-    # mcp-kubernetes, mcp-capi, sre-agent, backstage) resolve to bumblebee.
+    # Ownership is derived from the metric, not hardcoded: flux-ksm exposes the
+    # HelmRelease annotation `application.giantswarm.io/team` as the `team`
+    # label of `gotk_resource_info`. Two sources write that annotation:
+    # - The agent-platform meta chart, from its own chart annotation
+    #   `io.giantswarm.application.team`, on every HelmRelease it renders
+    #   (`substrate` and `substrate-crds` included) except cloudnative-pg,
+    #   gpu-operator and gateway-api-crds. The annotated ones resolve to
+    #   bumblebee.
+    # - team-stamper, from its apps-to-teams mapping, on those three, which the
+    #   mapping gives to other teams, and on stand-alone releases in
+    #   flux-giantswarm such as tunnelport, mcp-kubernetes, mcp-capi, sre-agent
+    #   and backstage, which resolve to bumblebee.
     #
     # The alerts aggregate the exporter's series down to the labels that
     # routing, the description and the runbook URL use. Scrape-target labels

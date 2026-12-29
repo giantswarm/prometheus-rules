@@ -12,7 +12,7 @@ spec:
         - alert: ClusterDNSZoneMissing
           annotations:
             description: |-
-              {{`No DNS-zone for cluster {{ $labels.exported_namespace}}/{{ $labels.name }} got created yet. Check dns-operator-azure logs in installation/{{ $labels.installation}}.`}}
+              {{`No DNS-zone for cluster {{ $labels.namespace}}/{{ $labels.name }} got created yet. Check dns-operator-azure logs in installation/{{ $labels.installation}}.`}}
             runbook_url: https://intranet.giantswarm.io/docs/support-and-ops/runbooks/dns-operator-azure/
           # The join leaves out cluster_id: capi_* series carry the workload cluster's cluster_id,
           # while the zone series carry the cluster_id of the management cluster that scrapes dns-operator-azure.

@@ -45,3 +45,73 @@ tests:
             exp_annotations:
               description: "Error rate for recordSets.CreateOrUpdate is high. Check dns-operator-azure logs in installation/puppy."
               runbook_url: https://intranet.giantswarm.io/docs/support-and-ops/runbooks/dns-operator-azure/
+
+  # Label sets as stored in Mimir. kube-state-metrics on the management cluster
+  # sets cluster_id of capi_* series to the workload cluster name. The zone
+  # series carries the cluster_id of the management cluster that scrapes
+  # dns-operator-azure.
+  - interval: 1m
+    input_series:
+      # Management cluster and its zone.
+      - series: 'capi_cluster_status_phase{cluster_id="puppy", name="puppy", namespace="org-giantswarm", phase="Provisioned", job="kube-state-metrics", installation="puppy"}'
+        values: "1+0x60"
+      - series: 'dns_operator_azure_zone_info{cluster_id="puppy", resource_group="puppy", type="public", zone="puppy.azuretest.gigantic.io", namespace="giantswarm", job="giantswarm/dns-operator-azure", installation="puppy"}'
+        values: "1+0x60"
+      # Workload cluster with a public zone.
+      - series: 'capi_cluster_status_phase{cluster_id="wc-zone", name="wc-zone", namespace="org-acme", phase="Provisioned", job="kube-state-metrics", installation="puppy"}'
+        values: "1+0x60"
+      - series: 'dns_operator_azure_zone_info{cluster_id="puppy", resource_group="wc-zone", type="public", zone="wc-zone.azuretest.gigantic.io", namespace="giantswarm", job="giantswarm/dns-operator-azure", installation="puppy"}'
+        values: "1+0x60"
+      # Workload cluster with two public zone series and a private zone.
+      - series: 'capi_cluster_status_phase{cluster_id="wc-two-zones", name="wc-two-zones", namespace="org-acme", phase="Provisioned", job="kube-state-metrics", installation="puppy"}'
+        values: "1+0x60"
+      - series: 'dns_operator_azure_zone_info{cluster_id="puppy", resource_group="wc-two-zones", type="public", zone="wc-two-zones.azuretest.gigantic.io", namespace="giantswarm", job="giantswarm/dns-operator-azure", installation="puppy"}'
+        values: "1+0x60"
+      - series: 'dns_operator_azure_zone_info{cluster_id="puppy", resource_group="wc-two-zones", type="public", zone="wc-two-zones.example.com", namespace="giantswarm", job="giantswarm/dns-operator-azure", installation="puppy"}'
+        values: "1+0x60"
+      - series: 'dns_operator_azure_zone_info{cluster_id="puppy", resource_group="wc-two-zones", type="private", zone="wc-two-zones.internal", namespace="giantswarm", job="giantswarm/dns-operator-azure", installation="puppy"}'
+        values: "1+0x60"
+      # Workload cluster without a zone.
+      - series: 'capi_cluster_status_phase{cluster_id="wc-no-zone", name="wc-no-zone", namespace="org-acme", phase="Provisioned", job="kube-state-metrics", installation="puppy"}'
+        values: "1+0x60"
+      # Workload cluster with the same name on another installation. Its zone
+      # must not hide the missing zone of wc-no-zone on puppy, and the zone of
+      # wc-zone on puppy must not hide its missing zone.
+      - series: 'dns_operator_azure_zone_info{cluster_id="kitten", resource_group="wc-no-zone", type="public", zone="wc-no-zone.kitten.gigantic.io", namespace="giantswarm", job="giantswarm/dns-operator-azure", installation="kitten"}'
+        values: "1+0x60"
+      - series: 'capi_cluster_status_phase{cluster_id="wc-zone", name="wc-zone", namespace="org-acme", phase="Provisioned", job="kube-state-metrics", installation="kitten"}'
+        values: "1+0x60"
+    alert_rule_test:
+      - alertname: ClusterDNSZoneMissing
+        eval_time: 30m
+        exp_alerts:
+          - exp_labels:
+              area: kaas
+              cancel_if_outside_working_hours: "false"
+              severity: notify
+              team: octopus
+              topic: managementcluster
+              cluster_id: wc-no-zone
+              name: wc-no-zone
+              namespace: org-acme
+              phase: Provisioned
+              job: kube-state-metrics
+              installation: puppy
+            exp_annotations:
+              description: "No DNS-zone for cluster /wc-no-zone got created yet. Check dns-operator-azure logs in installation/puppy."
+              runbook_url: https://intranet.giantswarm.io/docs/support-and-ops/runbooks/dns-operator-azure/
+          - exp_labels:
+              area: kaas
+              cancel_if_outside_working_hours: "false"
+              severity: notify
+              team: octopus
+              topic: managementcluster
+              cluster_id: wc-zone
+              name: wc-zone
+              namespace: org-acme
+              phase: Provisioned
+              job: kube-state-metrics
+              installation: kitten
+            exp_annotations:
+              description: "No DNS-zone for cluster /wc-zone got created yet. Check dns-operator-azure logs in installation/kitten."
+              runbook_url: https://intranet.giantswarm.io/docs/support-and-ops/runbooks/dns-operator-azure/

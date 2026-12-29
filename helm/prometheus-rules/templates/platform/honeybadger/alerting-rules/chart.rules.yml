@@ -23,7 +23,7 @@ spec:
         cancel_if_cluster_control_plane_unhealthy: "true"
         cancel_if_kubelet_down: "true"
         cancel_if_cluster_has_no_workers: "true"
-        cancel_if_outside_working_hours: {{ include "workingHoursOnly" . }}
+        cancel_if_outside_working_hours: {{ include "prometheus-rules.workingHoursOnly" . }}
         cancel_if_monitoring_agent_down: "true"
         severity: notify
         team: octopus
@@ -36,7 +36,7 @@ spec:
       for: 10m
       labels:
         area: platform
-        cancel_if_outside_working_hours: {{ include "workingHoursOnly" . }}
+        cancel_if_outside_working_hours: {{ include "prometheus-rules.workingHoursOnly" . }}
         severity: notify
         team: octopus
         topic: releng

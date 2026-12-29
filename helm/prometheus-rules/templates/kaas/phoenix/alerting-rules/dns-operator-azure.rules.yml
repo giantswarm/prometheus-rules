@@ -24,7 +24,7 @@ spec:
           for: 30m
           labels:
             area: kaas
-            cancel_if_outside_working_hours: {{include "workingHoursOnly" .}}
+            cancel_if_outside_working_hours: {{include "prometheus-rules.workingHoursOnly" .}}
             severity: notify
             team: octopus
             topic: managementcluster
@@ -38,7 +38,7 @@ spec:
           for: 15m
           labels:
             area: kaas
-            cancel_if_outside_working_hours: {{include "workingHoursOnly" .}}
+            cancel_if_outside_working_hours: {{include "prometheus-rules.workingHoursOnly" .}}
             severity: notify
             team: octopus
             topic: managementcluster

@@ -31,7 +31,7 @@ spec:
       for: 10m
       labels:
         area: kaas
-        cancel_if_outside_working_hours: {{ include "workingHoursOnly" . }}
+        cancel_if_outside_working_hours: {{ include "prometheus-rules.workingHoursOnly" . }}
         severity: page
         team: octopus
         topic: storage

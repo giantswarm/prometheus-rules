@@ -35,7 +35,7 @@ the full picture. The points that get missed most often:
   with `cancel_if_outside_working_hours`:
   - `"true"` — never pages outside working hours, on any installation. The right default, and what
     most alerts here use.
-  - `{{ include "workingHoursOnly" . }}` — pages outside working hours on `stable` installations
+  - `{{ include "prometheus-rules.workingHoursOnly" . }}` — pages outside working hours on `stable` installations
     only; on `stable-testing` the alert is muted out of hours. Use this when a real production
     outage warrants waking on-call at 3am, but a testing installation does not.
   - `"false"`, or leaving the label out — pages outside working hours everywhere, testing

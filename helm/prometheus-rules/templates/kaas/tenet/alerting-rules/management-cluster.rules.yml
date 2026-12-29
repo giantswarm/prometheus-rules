@@ -20,7 +20,7 @@ spec:
       labels:
         area: kaas
         cancel_if_kube_state_metrics_down: "true"
-        cancel_if_outside_working_hours: {{ include "workingHoursOnly" . }}
+        cancel_if_outside_working_hours: {{ include "prometheus-rules.workingHoursOnly" . }}
         severity: page
         team: octopus
         topic: managementcluster
@@ -67,7 +67,7 @@ spec:
       labels:
         area: kaas
         cancel_if_kube_state_metrics_down: "true"
-        cancel_if_outside_working_hours: {{ include "workingHoursOnly" . }}
+        cancel_if_outside_working_hours: {{ include "prometheus-rules.workingHoursOnly" . }}
         severity: notify
         team: octopus
         topic: managementcluster
@@ -81,7 +81,7 @@ spec:
       labels:
         area: kaas
         cancel_if_kube_state_metrics_down: "true"
-        cancel_if_outside_working_hours: {{ include "workingHoursOnly" . }}
+        cancel_if_outside_working_hours: {{ include "prometheus-rules.workingHoursOnly" . }}
         severity: notify
         team: octopus
         topic: kubernetes

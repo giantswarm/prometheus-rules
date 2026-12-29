@@ -38,7 +38,7 @@ spec:
       labels:
         area: kaas
         cancel_if_kube_state_metrics_down: "true"
-        cancel_if_outside_working_hours: {{ include "workingHoursOnly" . }}
+        cancel_if_outside_working_hours: {{ include "prometheus-rules.workingHoursOnly" . }}
         severity: notify
         team: octopus
         topic: kubernetes
@@ -50,7 +50,7 @@ spec:
       labels:
         area: kaas
         cancel_if_kube_state_metrics_down: "true"
-        cancel_if_outside_working_hours: {{ include "workingHoursOnly" . }}
+        cancel_if_outside_working_hours: {{ include "prometheus-rules.workingHoursOnly" . }}
         severity: notify
         team: octopus
         topic: kubernetes
@@ -62,7 +62,7 @@ spec:
       for: 15m
       labels:
         area: kaas
-        cancel_if_outside_working_hours: {{ include "workingHoursOnly" . }}
+        cancel_if_outside_working_hours: {{ include "prometheus-rules.workingHoursOnly" . }}
         severity: page
         team: octopus
         topic: kubernetes
@@ -74,7 +74,7 @@ spec:
       for: 10m
       labels:
         area: kaas
-        cancel_if_outside_working_hours: {{ include "workingHoursOnly" . }}
+        cancel_if_outside_working_hours: {{ include "prometheus-rules.workingHoursOnly" . }}
         severity: notify
         team: octopus
         topic: infrastructure
@@ -86,7 +86,7 @@ spec:
       for: 15m
       labels:
         area: kaas
-        cancel_if_outside_working_hours: {{ include "workingHoursOnly" . }}
+        cancel_if_outside_working_hours: {{ include "prometheus-rules.workingHoursOnly" . }}
         severity: notify
         team: octopus
         topic: infrastructure
@@ -102,7 +102,7 @@ spec:
       for: 3m
       labels:
         area: kaas
-        cancel_if_outside_working_hours: {{ include "workingHoursOnly" . }}
+        cancel_if_outside_working_hours: {{ include "prometheus-rules.workingHoursOnly" . }}
         severity: notify
         team: octopus
         topic: infrastructure
@@ -113,7 +113,7 @@ spec:
       for: 5m
       labels:
         area: kaas
-        cancel_if_outside_working_hours: {{ include "workingHoursOnly" . }}
+        cancel_if_outside_working_hours: {{ include "prometheus-rules.workingHoursOnly" . }}
         severity: notify
         team: octopus
         topic: infrastructure

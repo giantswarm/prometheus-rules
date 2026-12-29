@@ -30,7 +30,7 @@ application.giantswarm.io/prometheus-rule-kind: loki
 observability.giantswarm.io/tenant: giantswarm
 {{- end -}}
 
-{{- define "workingHoursOnly" -}}
+{{- define "prometheus-rules.workingHoursOnly" -}}
 {{- if eq .Values.managementCluster.pipeline "stable-testing" -}}
 "true"
 {{- else -}}
@@ -53,7 +53,7 @@ Files are keyed by their path under templates/, since some file names repeat.
 {{- $enabled := .Values.ruleSelection.defaultEnabled -}}
 {{- range $group, $files := $groups -}}
 {{- if has $file $files -}}
-{{- $enabled = dig $group $enabled $.Values.ruleSelection.groups -}}
+{{- $enabled = dig $group $enabled ($.Values.ruleSelection.groups | default dict) -}}
 {{- end -}}
 {{- end -}}
 {{- if $enabled }}true{{ end -}}

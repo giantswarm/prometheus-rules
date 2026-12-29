@@ -1,0 +1,122 @@
+---
+rule_files:
+  - falco.rules.yml
+
+tests:
+  # A rule matches once more at minute 3 and then stays put: the alert fires while the match is
+  # inside the 10m window and resolves after it. Two Falco pods (one restarted) on the same node
+  # open one alert, not two. A counter that does not grow opens no alert.
+  - interval: 1m
+    input_series:
+      - series: 'falcosecurity_falco_rules_matches_total{rule_name="Write below etc", priority="3", node="node-a", pod="falco-aaaaa", instance="falco-aaaaa:8765", tag_filesystem="true", cluster_id="testinst", cluster_type="management_cluster", customer="giantswarm", installation="testinst", organization="giantswarm", pipeline="testing", provider="capa", region="eu-central-1", job="falco-metrics", namespace="kube-system", source="syscall"}'
+        values: "1x2 2x30"
+      - series: 'falcosecurity_falco_rules_matches_total{rule_name="Write below etc", priority="3", node="node-a", pod="falco-bbbbb", instance="falco-bbbbb:8765", tag_filesystem="true", cluster_id="testinst", cluster_type="management_cluster", customer="giantswarm", installation="testinst", organization="giantswarm", pipeline="testing", provider="capa", region="eu-central-1", job="falco-metrics", namespace="kube-system", source="syscall"}'
+        values: "_x2 1+1x3 4x26"
+      - series: 'falcosecurity_falco_rules_matches_total{rule_name="Change thread namespace", priority="5", node="node-a", pod="falco-aaaaa", instance="falco-aaaaa:8765", tag_process="true", cluster_id="testinst", cluster_type="management_cluster", customer="giantswarm", installation="testinst", organization="giantswarm", pipeline="testing", provider="capa", region="eu-central-1", job="falco-metrics", namespace="kube-system", source="syscall"}'
+        values: "7x32"
+      - series: 'falcosecurity_falco_rules_matches_total{rule_name="Read sensitive file untrusted", priority="4", node="node-b", pod="falco-ccccc", instance="falco-ccccc:8765", tag_filesystem="true", cluster_id="testinst", cluster_type="management_cluster", customer="giantswarm", installation="testinst", organization="giantswarm", pipeline="testing", provider="capa", region="eu-central-1", job="falco-metrics", namespace="kube-system", source="syscall"}'
+        values: "1+1x32"
+      - series: 'falcosecurity_falco_rules_matches_total{rule_name="Contact K8S API Server From Container", priority="6", node="node-b", pod="falco-ccccc", instance="falco-ccccc:8765", tag_network="true", cluster_id="testinst", cluster_type="management_cluster", customer="giantswarm", installation="testinst", organization="giantswarm", pipeline="testing", provider="capa", region="eu-central-1", job="falco-metrics", namespace="kube-system", source="syscall"}'
+        values: "3x2 4x30"
+      - series: 'falcosecurity_falco_rules_matches_total{rule_name="Backdoored library loaded into SSHD (CVE-2024-3094)", priority="0", node="node-b", pod="falco-ccccc", instance="falco-ccccc:8765", tag_mitre_initial_access="true", cluster_id="testinst", cluster_type="management_cluster", customer="giantswarm", installation="testinst", organization="giantswarm", pipeline="testing", provider="capa", region="eu-central-1", job="falco-metrics", namespace="kube-system", source="syscall"}'
+        values: "1x32"
+    alert_rule_test:
+      - alertname: FalcoCriticalAlertFiring
+        eval_time: 6m
+        exp_alerts:
+          - exp_labels:
+              alertname: FalcoCriticalAlertFiring
+              area: platform
+              cluster_id: testinst
+              cluster_type: management_cluster
+              customer: giantswarm
+              installation: testinst
+              organization: giantswarm
+              pipeline: testing
+              provider: capa
+              region: eu-central-1
+              severity: notify
+              team: shield
+              topic: security
+              cancel_if_outside_working_hours: "true"
+              node: node-a
+              priority: "3"
+              rule_name: "Write below etc"
+            exp_annotations:
+              description: "The Falco rule Write below etc was triggered on the node node-a of the cluster testinst."
+              runbook_url: https://intranet.giantswarm.io/docs/support-and-ops/runbooks/falco-alert/
+      - alertname: FalcoCriticalAlertFiring
+        eval_time: 25m
+        exp_alerts: []
+      - alertname: FalcoMediumAlertFiring
+        eval_time: 6m
+        exp_alerts:
+          - exp_labels:
+              alertname: FalcoMediumAlertFiring
+              area: platform
+              cluster_id: testinst
+              cluster_type: management_cluster
+              customer: giantswarm
+              installation: testinst
+              organization: giantswarm
+              pipeline: testing
+              provider: capa
+              region: eu-central-1
+              severity: notify
+              team: shield
+              topic: security
+              node: node-b
+              priority: "4"
+              rule_name: "Read sensitive file untrusted"
+            exp_annotations:
+              description: "The Falco rule Read sensitive file untrusted was triggered on the node node-b of the cluster testinst."
+              runbook_url: https://intranet.giantswarm.io/docs/support-and-ops/runbooks/falco-alert/
+      - alertname: FalcoInformationalAlert
+        eval_time: 6m
+        exp_alerts:
+          - exp_labels:
+              alertname: FalcoInformationalAlert
+              area: platform
+              cluster_id: testinst
+              cluster_type: management_cluster
+              customer: giantswarm
+              installation: testinst
+              organization: giantswarm
+              pipeline: testing
+              provider: capa
+              region: eu-central-1
+              severity: notify
+              team: shield
+              topic: security
+              node: node-b
+              priority: "6"
+              rule_name: "Contact K8S API Server From Container"
+            exp_annotations:
+              description: "The Falco rule Contact K8S API Server From Container was triggered on the node node-b of the cluster testinst."
+              runbook_url: https://intranet.giantswarm.io/docs/support-and-ops/runbooks/falco-alert/
+      - alertname: FalcoInformationalAlert
+        eval_time: 25m
+        exp_alerts: []
+      - alertname: FalcoXZBackdoorAlert
+        eval_time: 6m
+        exp_alerts:
+          - exp_labels:
+              alertname: FalcoXZBackdoorAlert
+              area: platform
+              cluster_id: testinst
+              cluster_type: management_cluster
+              customer: giantswarm
+              installation: testinst
+              organization: giantswarm
+              pipeline: testing
+              provider: capa
+              region: eu-central-1
+              severity: notify
+              team: shield
+              topic: security
+              node: node-b
+              priority: "0"
+              rule_name: "Backdoored library loaded into SSHD (CVE-2024-3094)"
+            exp_annotations:
+              description: "The Falco rule Backdoored library loaded into SSHD (CVE-2024-3094) was triggered on the node node-b of the cluster testinst."
+              runbook_url: https://intranet.giantswarm.io/docs/support-and-ops/runbooks/falco-alert/

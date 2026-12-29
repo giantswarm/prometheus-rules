@@ -468,3 +468,43 @@ tests:
             exp_annotations:
               description: "Namespace giantswarm on testinst/wc2 is opted out of the clusterwide network policy deny."
               runbook_url: https://intranet.giantswarm.io/docs/support-and-ops/runbooks/network-policy-clusterwide-deny/?INSTALLATION=testinst&CLUSTER=wc2#opt-out-on-a-giant-swarm-namespace
+  # CiliumNodeIPAMMinAllocateUnset
+  # wc1: EKS with CiliumNodeConfigs. node-a got its config, node-b never did, node-c did after an agent restart at 20m.
+  # wc2: EKS without CiliumNodeConfigs, wc3: not EKS. Both stay quiet.
+  - interval: 1m
+    input_series:
+      - series: 'kube_cilium_node_ipam_min_allocate{name="node-a", installation="testinst", pipeline="testing", provider="eks", cluster_type="workload_cluster", cluster_id="wc1"}'
+        values: "48x60"
+      - series: 'kube_cilium_node_ipam_min_allocate{name="node-b", installation="testinst", pipeline="testing", provider="eks", cluster_type="workload_cluster", cluster_id="wc1"}'
+        values: "0x60"
+      - series: 'kube_cilium_node_ipam_min_allocate{name="node-c", installation="testinst", pipeline="testing", provider="eks", cluster_type="workload_cluster", cluster_id="wc1"}'
+        values: "0x19 96x40"
+      - series: 'kube_cilium_nodeconfig_info{name="ipam-fallback", namespace="kube-system", installation="testinst", pipeline="testing", provider="eks", cluster_type="workload_cluster", cluster_id="wc1"}'
+        values: "1x60"
+      - series: 'kube_cilium_node_ipam_min_allocate{name="node-d", installation="testinst", pipeline="testing", provider="eks", cluster_type="workload_cluster", cluster_id="wc2"}'
+        values: "0x60"
+      - series: 'kube_cilium_node_ipam_min_allocate{name="node-e", installation="testinst", pipeline="testing", provider="capa", cluster_type="workload_cluster", cluster_id="wc3"}'
+        values: "0x60"
+      - series: 'kube_cilium_nodeconfig_info{name="custom", namespace="kube-system", installation="testinst", pipeline="testing", provider="capa", cluster_type="workload_cluster", cluster_id="wc3"}'
+        values: "1x60"
+    alert_rule_test:
+      - alertname: CiliumNodeIPAMMinAllocateUnset
+        eval_time: 29m
+      - alertname: CiliumNodeIPAMMinAllocateUnset
+        eval_time: 30m
+        exp_alerts:
+          - exp_labels:
+              area: platform
+              severity: ticket
+              team: octopus
+              topic: cilium
+              cancel_if_kube_state_metrics_down: "true"
+              name: node-b
+              installation: testinst
+              pipeline: testing
+              provider: eks
+              cluster_type: workload_cluster
+              cluster_id: wc1
+            exp_annotations:
+              description: "Node node-b on testinst/wc1 runs with Cilium's default IP pre-allocation: its cilium-agent started without a CiliumNodeConfig."
+              runbook_url: https://intranet.giantswarm.io/docs/support-and-ops/runbooks/cilium-troubleshooting/

@@ -21,7 +21,7 @@ spec:
         area: platform
         cancel_if_outside_working_hours: "true"
         severity: page
-        team: atlas
+        team: moose
         topic: observability
     - alert: GrafanaPostgresqlReplicationFailure
       annotations:
@@ -33,7 +33,7 @@ spec:
         area: platform
         cancel_if_outside_working_hours: "true"
         severity: page
-        team: atlas
+        team: moose
         topic: observability
     - alert: GrafanaPostgresqlArchivingFailure
       annotations:
@@ -55,7 +55,7 @@ spec:
         area: platform
         cancel_if_outside_working_hours: "true"
         severity: page
-        team: atlas
+        team: moose
         topic: observability
     - alert: GrafanaPostgresqlRecoveryTestFailed
       annotations:
@@ -84,5 +84,5 @@ spec:
         cancel_if_kube_state_metrics_down: "true"
         cancel_if_outside_working_hours: "true"
         severity: page
-        team: atlas
+        team: moose
         topic: observability

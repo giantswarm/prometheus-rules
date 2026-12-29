@@ -17,7 +17,7 @@ tests:
               kind: KafkaUser
               namespace: kafka
               severity: none
-              team: atlas
+              team: moose
               topic: kafka
             exp_annotations:
               summary: "Strimzi operator failing to reconcile resources"

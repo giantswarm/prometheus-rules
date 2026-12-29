@@ -33,7 +33,7 @@ tests:
               job: loki/loki-read
               namespace: loki
               severity: page
-              team: atlas
+              team: moose
               topic: observability
             exp_annotations:
               description: This alert checks that we have no panic errors on Loki.
@@ -60,7 +60,7 @@ tests:
               namespace: loki
               route: loki_api_v1_push
               severity: page
-              team: atlas
+              team: moose
               topic: observability
             exp_annotations:
               description: This alert checks that we have less than 10% errors on Loki requests.
@@ -94,7 +94,7 @@ tests:
               organization: giantswarm-production
               pod: loki-read-b7d9b85d4-xxxxx
               severity: page
-              team: atlas
+              team: moose
               topic: observability
             exp_annotations:
               description: "Loki pod loki-read-b7d9b85d4-xxxxx (namespace loki) sees 1 unhealthy ring members"
@@ -120,7 +120,7 @@ tests:
               installation: "bar"
               namespace: loki
               severity: page
-              team: atlas
+              team: moose
               topic: observability
             exp_annotations:
               description: Loki containers are restarting too often.
@@ -176,7 +176,7 @@ tests:
               provider: "capa"
               namespace: loki
               severity: ticket
-              team: atlas
+              team: moose
               topic: observability
             exp_annotations:
               description: Loki component loki-backend is consuming very few resources and needs to be scaled down.
@@ -218,7 +218,7 @@ tests:
               provider: "capa"
               namespace: loki
               severity: ticket
-              team: atlas
+              team: moose
               topic: observability
             exp_annotations:
               description: Loki component loki-index-gateway is consuming very few resources and needs to be scaled down.
@@ -235,7 +235,7 @@ tests:
               provider: "capa"
               namespace: loki
               severity: ticket
-              team: atlas
+              team: moose
               topic: observability
             exp_annotations:
               description: Loki component loki-query-frontend is consuming very few resources and needs to be scaled down.
@@ -263,7 +263,7 @@ tests:
               cancel_if_kube_state_metrics_down: "true"
               cancel_if_outside_working_hours: "true"
               severity: page
-              team: atlas
+              team: moose
               topic: observability
               namespace: loki
               horizontalpodautoscaler: loki-backend
@@ -296,7 +296,7 @@ tests:
               pipeline: "testing"
               provider: "capa"
               severity: page
-              team: atlas
+              team: moose
               topic: observability
             exp_annotations:
               __dashboardUid__: loki-retention
@@ -325,7 +325,7 @@ tests:
               pipeline: "testing"
               provider: "capz"
               severity: page
-              team: atlas
+              team: moose
               topic: observability
             exp_annotations:
               __dashboardUid__: loki-retention
@@ -358,7 +358,7 @@ tests:
               pod: "loki-canary-5649fbcb65-lkdkq"
               provider: "capz"
               severity: page
-              team: atlas
+              team: moose
               topic: observability
             exp_annotations:
               __dashboardUid__: loki-canary
@@ -393,7 +393,7 @@ tests:
               pipeline: stable
               severity: page
               status: "True"
-              team: atlas
+              team: moose
               topic: observability
               type: ControlPlaneReady
             exp_annotations:
@@ -417,7 +417,7 @@ tests:
               namespace: loki
               pipeline: stable
               severity: page
-              team: atlas
+              team: moose
               topic: observability
             exp_annotations:
               __dashboardUid__: loki-operational
@@ -444,7 +444,7 @@ tests:
               pipeline: testing
               provider: capa
               severity: page
-              team: atlas
+              team: moose
               topic: observability
             exp_annotations:
               description: "Log lines are being dropped due to missing tenant id."

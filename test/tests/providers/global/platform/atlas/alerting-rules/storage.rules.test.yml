@@ -48,7 +48,7 @@ tests:
               instance: 10.0.0.1:10250
               persistentvolumeclaim: grafana-postgresql-1
               severity: page
-              team: atlas
+              team: moose
               topic: observability
             exp_annotations:
               description: "The free space on the Data Disk for instance: 10.0.0.1:10250 and PVC: grafana-postgresql-1 was below 10 percent for longer than 1 hour (current value 0.05)."
@@ -63,7 +63,7 @@ tests:
               instance: 10.0.0.2:10250
               persistentvolumeclaim: storage-mimir-store-gateway-0
               severity: page
-              team: atlas
+              team: moose
               topic: observability
             exp_annotations:
               description: "The free space on the Data Disk for instance: 10.0.0.2:10250 and PVC: storage-mimir-store-gateway-0 was below 10 percent for longer than 1 hour (current value 0.05)."
@@ -118,7 +118,7 @@ tests:
               instance: 10.0.0.10:10250
               persistentvolumeclaim: data-loki-write-0
               severity: page
-              team: atlas
+              team: moose
               topic: observability
             exp_annotations:
               description: "The free space on the Data Disk for instance: 10.0.0.10:10250 and PVC: data-loki-write-0 was below 10 percent for 100% of the last 3 hours."
@@ -137,7 +137,7 @@ tests:
               instance: 10.0.0.10:10250
               persistentvolumeclaim: data-loki-write-0
               severity: page
-              team: atlas
+              team: moose
               topic: observability
             exp_annotations:
               description: "The free space on the Data Disk for instance: 10.0.0.10:10250 and PVC: data-loki-write-0 was below 10 percent for 100% of the last 3 hours."
@@ -166,7 +166,7 @@ tests:
               instance: 10.0.0.5:10250
               persistentvolumeclaim: storage-mimir-compactor-0
               severity: page
-              team: atlas
+              team: moose
               topic: observability
             exp_annotations:
               description: "The free space on the Data Disk for instance: 10.0.0.5:10250 and PVC: storage-mimir-compactor-0 was below 10 percent for 13.33% of the last 3 hours."
@@ -185,7 +185,7 @@ tests:
               instance: 10.0.0.5:10250
               persistentvolumeclaim: storage-mimir-compactor-0
               severity: page
-              team: atlas
+              team: moose
               topic: observability
             exp_annotations:
               description: "The free space on the Data Disk for instance: 10.0.0.5:10250 and PVC: storage-mimir-compactor-0 was below 10 percent for 16.67% of the last 3 hours."
@@ -204,7 +204,7 @@ tests:
               instance: 10.0.0.5:10250
               persistentvolumeclaim: storage-mimir-compactor-0
               severity: page
-              team: atlas
+              team: moose
               topic: observability
             exp_annotations:
               description: "The free space on the Data Disk for instance: 10.0.0.5:10250 and PVC: storage-mimir-compactor-0 was below 10 percent for 10.56% of the last 3 hours."

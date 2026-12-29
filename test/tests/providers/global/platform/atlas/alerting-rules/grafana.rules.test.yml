@@ -20,7 +20,7 @@ tests:
               instance: "grafana"
               service: "grafana"
               severity: page
-              team: atlas
+              team: moose
               topic: observability
             exp_annotations:
               description: "Grafana (grafana) is down."
@@ -50,7 +50,7 @@ tests:
               installation: "testinst"
               pod: grafana-postgresql-1
               severity: page
-              team: atlas
+              team: moose
               topic: observability
               cluster_id: "testinst"
             exp_annotations:
@@ -89,7 +89,7 @@ tests:
               installation: "testinst"
               pod: grafana-postgresql-1
               severity: page
-              team: atlas
+              team: moose
               topic: observability
               cluster_id: "testinst"
             exp_annotations:
@@ -158,7 +158,7 @@ tests:
               cancel_if_outside_working_hours: "true"
               installation: "testinst"
               severity: page
-              team: atlas
+              team: moose
               topic: observability
               cluster_id: "testinst"
               pipeline: "stable"

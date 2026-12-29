@@ -23,7 +23,7 @@ spec:
           labels:
             area: platform
             severity: none
-            team: atlas
+            team: moose
             topic: kafka
           annotations:
             summary: 'Kafka Mirror Maker 2 connector failure'
@@ -34,7 +34,7 @@ spec:
           labels:
             area: platform
             severity: none
-            team: atlas
+            team: moose
             topic: kafka
           annotations:
             summary: 'Kafka Mirror Maker 2 task failure'

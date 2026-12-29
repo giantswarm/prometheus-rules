@@ -16,7 +16,7 @@ tests:
               namespace: kafka
               pod: my-connect-0
               severity: none
-              team: atlas
+              team: moose
               topic: kafka
             exp_annotations:
               description: "Kafka instance on pod kafka/my-connect-0 has 1 connector(s) in failed state during last 5 minutes"

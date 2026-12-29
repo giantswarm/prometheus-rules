@@ -23,7 +23,7 @@ spec:
           labels:
             area: platform
             severity: none
-            team: atlas
+            team: moose
             topic: kafka
           annotations:
             summary: 'Kafka Connect Connector Failure'
@@ -34,7 +34,7 @@ spec:
           labels:
             area: platform
             severity: none
-            team: atlas
+            team: moose
             topic: kafka
           annotations:
             summary: 'Kafka Connect Task Failure'

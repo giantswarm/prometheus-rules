@@ -54,7 +54,7 @@ update_rules() {
         rule="$(apply_global_sed_fixes "$rule")"
 
         # Add alert labels
-        rule="$(echo "$rule" | jq '.labels += {"area": "platform", "team": "atlas", "topic": "observability", "cancel_if_outside_working_hours": "true", "severity": "page"}')"
+        rule="$(echo "$rule" | jq '.labels += {"area": "platform", "team": "moose", "topic": "observability", "cancel_if_outside_working_hours": "true", "severity": "page"}')"
 
         ## Manage rule-specific fixes
         case "$alert_name" in

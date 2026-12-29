@@ -28,7 +28,7 @@ spec:
         all_pipelines: "true"
         cancel_if_outside_working_hours: "true"
         severity: page
-        team: atlas
+        team: moose
         topic: observability
     # Rules inspired from loki-mixins - https://github.com/grafana/loki/blob/main/production/loki-mixin-compiled/alerts.yaml
     - alert: LokiRequestErrors
@@ -46,7 +46,7 @@ spec:
         cancel_if_cluster_control_plane_unhealthy: "true"
         cancel_if_outside_working_hours: "true"
         severity: page
-        team: atlas
+        team: moose
         topic: observability
     - alert: LokiRequestPanics
       annotations:
@@ -59,7 +59,7 @@ spec:
         cancel_if_cluster_control_plane_unhealthy: "true"
         cancel_if_outside_working_hours: "true"
         severity: page
-        team: atlas
+        team: moose
         topic: observability
     - alert: LokiRingUnhealthy
       annotations:
@@ -73,7 +73,7 @@ spec:
         cancel_if_cluster_control_plane_unhealthy: "true"
         cancel_if_outside_working_hours: "true"
         severity: page
-        team: atlas
+        team: moose
         topic: observability
     # The loki chart names each container after its target: read/write/backend in
     # SimpleScalable mode, one per component in Distributed mode. `labelpod` is the workload
@@ -99,7 +99,7 @@ spec:
         cancel_if_kube_state_metrics_down: "true"
         cancel_if_outside_working_hours: "true"
         severity: ticket
-        team: atlas
+        team: moose
         topic: observability
     - alert: LokiHpaReachedMaxReplicas
       annotations:
@@ -126,7 +126,7 @@ spec:
         cancel_if_kube_state_metrics_down: "true"
         cancel_if_outside_working_hours: "true"
         severity: page
-        team: atlas
+        team: moose
         topic: observability
   - name: loki.compactor
     rules:
@@ -143,7 +143,7 @@ spec:
         area: platform
         cancel_if_outside_working_hours: "true"
         severity: page
-        team: atlas
+        team: moose
         topic: observability
     - alert: LokiCompactorFailedCompaction
       annotations:
@@ -158,7 +158,7 @@ spec:
         area: platform
         cancel_if_outside_working_hours: "true"
         severity: page
-        team: atlas
+        team: moose
         topic: observability
     - alert: LokiMissingLogs
       annotations:
@@ -180,7 +180,7 @@ spec:
         cancel_if_cluster_control_plane_unhealthy: "true"
         cancel_if_outside_working_hours: "true"
         severity: page
-        team: atlas
+        team: moose
         topic: observability
     - alert: LokiObjectStorageLowRate
       annotations:
@@ -207,7 +207,7 @@ spec:
         area: platform
         cancel_if_outside_working_hours: "true"
         severity: page
-        team: atlas
+        team: moose
         topic: observability
     - alert: LokiLogTenantIdMissing
       annotations:
@@ -220,5 +220,5 @@ spec:
         area: platform
         cancel_if_outside_working_hours: "true"
         severity: page
-        team: atlas
+        team: moose
         topic: observability

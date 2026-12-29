@@ -18,7 +18,7 @@ spec:
       labels:
         area: platform
         installation: {{ .Values.managementCluster.name }}
-        team: atlas
+        team: moose
         topic: observability
     # Coming from https://github.com/giantswarm/giantswarm/issues/30124
     # This alert ensures Mimir containers are not restarting too often (flappiness).
@@ -44,7 +44,7 @@ spec:
         cancel_if_metrics_broken: "true"
         inhibit_metrics_broken: "true"
         severity: page
-        team: atlas
+        team: moose
         topic: observability
     - alert: MimirComponentDown
       annotations:
@@ -58,7 +58,7 @@ spec:
         area: platform
         cancel_if_outside_working_hours: "true"
         severity: page
-        team: atlas
+        team: moose
         topic: observability
     - alert: MimirIngesterNeedsToBeScaledUp
       annotations:
@@ -82,7 +82,7 @@ spec:
         cancel_if_kube_state_metrics_down: "true"
         cancel_if_outside_working_hours: "true"
         severity: ticket
-        team: atlas
+        team: moose
         topic: observability
     - alert: MimirIngesterNeedsToBeScaledDown
       annotations:
@@ -106,7 +106,7 @@ spec:
         cancel_if_kube_state_metrics_down: "true"
         cancel_if_outside_working_hours: "true"
         severity: ticket
-        team: atlas
+        team: moose
         topic: observability
     - alert: MimirHPAReachedMaxReplicas
       annotations:
@@ -130,7 +130,7 @@ spec:
         cancel_if_kube_state_metrics_down: "true"
         cancel_if_outside_working_hours: "true"
         severity: page
-        team: atlas
+        team: moose
         topic: observability
     - alert: MimirDataPushFailures
       annotations:
@@ -152,7 +152,7 @@ spec:
         area: platform
         cancel_if_outside_working_hours: "true"
         severity: page
-        team: atlas
+        team: moose
         topic: observability
 
   - name: mimir.compactor
@@ -168,7 +168,7 @@ spec:
         area: platform
         cancel_if_outside_working_hours: "true"
         severity: page
-        team: atlas
+        team: moose
         topic: observability
     - alert: MimirCompactorFailedCompaction
       annotations:
@@ -183,7 +183,7 @@ spec:
         area: platform
         cancel_if_outside_working_hours: "true"
         severity: page
-        team: atlas
+        team: moose
         topic: observability
 
   - name: mimir.continuous-test
@@ -201,7 +201,7 @@ spec:
         area: platform
         cancel_if_outside_working_hours: "true"
         severity: page
-        team: atlas
+        team: moose
         topic: observability
     - alert: MimirContinuousTestFailingOnReads
       annotations:
@@ -216,7 +216,7 @@ spec:
         area: platform
         cancel_if_outside_working_hours: "true"
         severity: page
-        team: atlas
+        team: moose
         topic: observability
     - alert: MimirContinuousTestFailing
       annotations:
@@ -231,7 +231,7 @@ spec:
         area: platform
         cancel_if_outside_working_hours: "true"
         severity: page
-        team: atlas
+        team: moose
         topic: observability
     - alert: MimirContinuousTestMissing
       annotations:
@@ -260,7 +260,7 @@ spec:
         cancel_if_metrics_broken: "true"
         inhibit_metrics_broken: "true"
         severity: page
-        team: atlas
+        team: moose
         topic: observability
 
   # The following alerts are taken from upstream Mimir https://github.com/grafana/mimir/blob/59868b5e4ad5562a836e057a21c37b7e8067ae7d/operations/mimir-mixin-compiled/alerts.yaml#L617
@@ -279,7 +279,7 @@ spec:
         area: platform
         cancel_if_outside_working_hours: "true"
         severity: page
-        team: atlas
+        team: moose
         topic: observability
     - alert: MimirAlertmanagerRingCheckFailing
       annotations:
@@ -293,7 +293,7 @@ spec:
         area: platform
         cancel_if_outside_working_hours: "true"
         severity: page
-        team: atlas
+        team: moose
         topic: observability
     - alert: MimirAlertmanagerReplicationFailing
       annotations:
@@ -307,7 +307,7 @@ spec:
         area: platform
         cancel_if_outside_working_hours: "true"
         severity: page
-        team: atlas
+        team: moose
         topic: observability
     - alert: MimirAlertmanagerNotificationsFailing
       annotations:
@@ -324,7 +324,7 @@ spec:
         area: platform
         cancel_if_outside_working_hours: "true"
         severity: page
-        team: atlas
+        team: moose
         topic: observability
     - alert: MimirAlertmanagerAlertsFailing
       annotations:
@@ -340,7 +340,7 @@ spec:
       labels:
         area: platform
         severity: notify
-        team: atlas
+        team: moose
         topic: observability
 
   - name: mimir-ruler
@@ -362,7 +362,7 @@ spec:
         area: platform
         cancel_if_outside_working_hours: "true"
         severity: page
-        team: atlas
+        team: moose
         topic: observability
     - alert: MimirRulerRuleEvaluationFailures
       annotations:
@@ -377,5 +377,5 @@ spec:
         area: platform
         cancel_if_outside_working_hours: "true"
         severity: page
-        team: atlas
+        team: moose
         topic: observability

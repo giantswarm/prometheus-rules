@@ -23,7 +23,7 @@ spec:
           labels:
             area: platform
             severity: none
-            team: atlas
+            team: moose
             topic: kafka
           annotations:
             summary: 'Strimzi operator failing to reconcile resources'

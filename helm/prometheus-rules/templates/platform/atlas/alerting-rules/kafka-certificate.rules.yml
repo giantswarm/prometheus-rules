@@ -25,7 +25,7 @@ spec:
           labels:
             area: platform
             severity: none
-            team: atlas
+            team: moose
             topic: kafka
           annotations:
             summary: 'Certificate will expire in less than 30 days'

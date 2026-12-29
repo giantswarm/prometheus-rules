@@ -23,7 +23,7 @@ spec:
         cancel_if_outside_working_hours: "true"
         cancel_if_metrics_broken: "true"
         severity: page
-        team: atlas
+        team: moose
         topic: observability
     # Pages Atlas when the mimir-to-grafana-cloud exporter fails to send samples to Grafana Cloud for 1 hour.
     - alert: MimirToGrafanaCloudExporterMissingData
@@ -37,7 +37,7 @@ spec:
         cancel_if_outside_working_hours: "true"
         cancel_if_metrics_broken: "true"
         severity: page
-        team: atlas
+        team: moose
         topic: observability
     - alert: MimirToGrafanaCloudExporterFailures
       annotations:
@@ -65,7 +65,7 @@ spec:
         area: platform
         cancel_if_outside_working_hours: "true"
         severity: page
-        team: atlas
+        team: moose
         topic: observability
     - alert: MimirToGrafanaCloudExporterTooManyRestarts
       annotations:
@@ -81,7 +81,7 @@ spec:
         cancel_if_kube_state_metrics_down: "true"
         cancel_if_outside_working_hours: "true"
         severity: page
-        team: atlas
+        team: moose
         topic: observability
     - alert: MimirToGrafanaCloudExporterRuleEvaluationFailures
       annotations:
@@ -93,6 +93,6 @@ spec:
       labels:
         area: platform
         severity: page
-        team: atlas
+        team: moose
         topic: observability
         cancel_if_outside_working_hours: "true"

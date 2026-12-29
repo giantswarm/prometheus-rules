@@ -20,7 +20,7 @@ spec:
         cancel_if_cluster_control_plane_unhealthy: "true"
         cancel_if_outside_working_hours: "true"
         severity: notify
-        team: atlas
+        team: moose
         topic: autoscaling
     - alert: KedaScaledObjectErrors
       annotations:
@@ -32,7 +32,7 @@ spec:
         cancel_if_cluster_control_plane_unhealthy: "true"
         cancel_if_outside_working_hours: "true"
         severity: notify
-        team: atlas
+        team: moose
         topic: autoscaling
     - alert: KedaWebhookScaledObjectValidationErrors
       annotations:
@@ -44,7 +44,7 @@ spec:
         cancel_if_cluster_control_plane_unhealthy: "true"
         cancel_if_outside_working_hours: "true"
         severity: notify
-        team: atlas
+        team: moose
         topic: autoscaling
     - alert: KedaScalerErrors
       annotations:
@@ -56,5 +56,5 @@ spec:
         cancel_if_cluster_control_plane_unhealthy: "true"
         cancel_if_outside_working_hours: "true"
         severity: notify
-        team: atlas
+        team: moose
         topic: autoscaling

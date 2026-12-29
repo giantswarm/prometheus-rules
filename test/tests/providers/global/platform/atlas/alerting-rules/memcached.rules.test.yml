@@ -37,7 +37,7 @@ tests:
               cluster_id: bar
               installation: "myinstall"
               severity: "ticket"
-              team: "atlas"
+              team: "moose"
               topic: "managementcluster"
             exp_annotations:
               __dashboardUid__: "memcached-overview"

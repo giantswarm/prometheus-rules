@@ -23,7 +23,7 @@ spec:
         cancel_if_kube_state_metrics_down: "true"
         cancel_if_outside_working_hours: "true"
         severity: notify
-        team: atlas
+        team: moose
         topic: observability
     # This alert ensures our app has no unexpected secrets.
     - alert: SecretUnexpected
@@ -38,5 +38,5 @@ spec:
         cancel_if_kube_state_metrics_down: "true"
         cancel_if_outside_working_hours: "true"
         severity: notify
-        team: atlas
+        team: moose
         topic: observability

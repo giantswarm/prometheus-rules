@@ -23,7 +23,7 @@ spec:
           labels:
             area: platform
             severity: none
-            team: atlas
+            team: moose
           annotations:
             summary: 'Consumer group lag is too big'
             description: '{{`Consumer group {{ $labels.consumergroup}} lag is too big ({{ $value }}) on topic {{ $labels.topic }}/partition {{ $labels.partition }}`}}'
@@ -36,7 +36,7 @@ spec:
           labels:
             area: platform
             severity: none
-            team: atlas
+            team: moose
           annotations:
             summary: 'No message for 10 minutes'
             description: '{{`There is no messages in topic {{ $labels.topic}}/partition {{ $labels.partition }} for 10 minutes`}}'

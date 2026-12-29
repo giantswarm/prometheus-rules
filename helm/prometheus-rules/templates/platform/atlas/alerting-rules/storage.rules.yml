@@ -21,7 +21,7 @@ spec:
         cancel_if_observability_storage_repeatedly_low: "true"
         cancel_if_outside_working_hours: "true"
         severity: page
-        team: atlas
+        team: moose
         topic: observability
     - alert: ObservabilityStorageSpaceRepeatedlyLow
       annotations:
@@ -40,5 +40,5 @@ spec:
         cancel_if_outside_working_hours: "true"
         inhibit_observability_storage_repeatedly_low: "true"
         severity: page
-        team: atlas
+        team: moose
         topic: observability

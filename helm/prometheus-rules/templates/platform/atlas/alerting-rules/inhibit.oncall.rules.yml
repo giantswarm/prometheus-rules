@@ -17,5 +17,5 @@ spec:
       labels:
         area: platform
         outside_working_hours: "true"
-        team: atlas
+        team: moose
         topic: monitoring

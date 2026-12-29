@@ -28,7 +28,7 @@ tests:
               pipeline: stable
               provider: $provider
               severity: page
-              team: atlas
+              team: moose
               topic: observability
             exp_annotations:
               __dashboardUid__: log-export
@@ -59,7 +59,7 @@ tests:
               pipeline: stable
               provider: $provider
               severity: page
-              team: atlas
+              team: moose
               topic: observability
             exp_annotations:
               __dashboardUid__: log-export
@@ -119,7 +119,7 @@ tests:
               pipeline: stable
               provider: $provider
               severity: notify
-              team: atlas
+              team: moose
               topic: observability
             exp_annotations:
               __dashboardUid__: log-export
@@ -147,7 +147,7 @@ tests:
               pipeline: stable
               provider: $provider
               severity: notify
-              team: atlas
+              team: moose
               topic: observability
             exp_annotations:
               __dashboardUid__: log-export
@@ -175,7 +175,7 @@ tests:
               pipeline: stable
               provider: $provider
               severity: notify
-              team: atlas
+              team: moose
               topic: observability
             exp_annotations:
               __dashboardUid__: log-export
@@ -211,7 +211,7 @@ tests:
               pipeline: stable
               provider: $provider
               severity: notify
-              team: atlas
+              team: moose
               topic: observability
             exp_annotations:
               __dashboardUid__: log-export

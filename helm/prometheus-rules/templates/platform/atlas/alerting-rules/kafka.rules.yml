@@ -23,7 +23,7 @@ spec:
           labels:
             area: platform
             severity: none
-            team: atlas
+            team: moose
             topic: kafka
           annotations:
             summary: 'Kafka under replicated partitions'
@@ -34,7 +34,7 @@ spec:
           labels:
             area: platform
             severity: none
-            team: atlas
+            team: moose
             topic: kafka
           annotations:
             summary: 'Kafka abnormal controller state'
@@ -45,7 +45,7 @@ spec:
           labels:
             area: platform
             severity: none
-            team: atlas
+            team: moose
             topic: kafka
           annotations:
             summary: 'Kafka offline partitions'
@@ -56,7 +56,7 @@ spec:
           labels:
             area: platform
             severity: none
-            team: atlas
+            team: moose
             topic: kafka
           annotations:
             summary: 'Kafka under min ISR partitions'
@@ -67,7 +67,7 @@ spec:
           labels:
             area: platform
             severity: none
-            team: atlas
+            team: moose
             topic: kafka
           annotations:
             summary: 'Kafka has offline replicas'
@@ -78,7 +78,7 @@ spec:
           labels:
             area: platform
             severity: none
-            team: atlas
+            team: moose
             topic: kafka
           annotations:
             summary: 'Kafka broker fenced from the cluster'
@@ -89,7 +89,7 @@ spec:
           labels:
             area: platform
             severity: none
-            team: atlas
+            team: moose
             topic: kafka
           annotations:
             summary: 'Kafka broker is failing produce requests'
@@ -100,7 +100,7 @@ spec:
           labels:
             area: platform
             severity: none
-            team: atlas
+            team: moose
             topic: kafka
           annotations:
             summary: 'Kafka broker is failing fetch requests'

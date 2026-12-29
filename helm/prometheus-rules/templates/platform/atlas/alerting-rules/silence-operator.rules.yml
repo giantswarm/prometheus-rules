@@ -21,7 +21,7 @@ spec:
         cancel_if_outside_working_hours: "true"
         installation: {{ .Values.managementCluster.name }}
         severity: page
-        team: atlas
+        team: moose
         topic: observability
     - alert: SilenceOperatorSyncJobHasNotBeenScheduledForTooLong
       annotations:
@@ -34,7 +34,7 @@ spec:
       labels:
         area: platform
         severity: page
-        team: atlas
+        team: moose
         topic: managementcluster
         cancel_if_kube_state_metrics_down: "true"
         cancel_if_outside_working_hours: "true"

@@ -1,3 +1,4 @@
+{{- if include "prometheus-rules.enabled" . -}}
 # Falco sends falcosecurity_falco_rules_matches_total to the giantswarm_security_default tenant only
 # (falco-app serviceMonitors.securityTenant). These alerts stay in the giantswarm tenant, so they
 # reach the giantswarm Alertmanager configuration, and the monitoring.grafana.com/source_tenants
@@ -11,7 +12,7 @@ metadata:
   annotations:
     monitoring.grafana.com/source_tenants: giantswarm_security_default
   labels:
-    {{- include "labels.common" . | nindent 4 }}
+    {{- include "prometheus-rules.labels.common" . | nindent 4 }}
   name: falco.rules
   namespace: {{ .Values.namespace  }}
 spec:
@@ -59,3 +60,4 @@ spec:
         severity: notify
         team: shield
         topic: security
+{{- end }}

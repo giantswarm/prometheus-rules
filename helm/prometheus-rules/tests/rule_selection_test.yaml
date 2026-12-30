@@ -1,0 +1,33 @@
+suite: rule selection
+templates:
+  - "**/*.yml"
+tests:
+  # Every rule file must start with the prometheus-rules.enabled guard, or it would ship with defaultEnabled off.
+  - it: renders no rules when the default switch is off
+    set:
+      ruleSelection.defaultEnabled: false
+    asserts:
+      - hasDocuments:
+          count: 0
+  # Some rule files render only for a given provider, so check those with the default switch off too.
+  - it: renders no capa rules when the default switch is off
+    set:
+      ruleSelection.defaultEnabled: false
+      managementCluster.provider.flavor: capi
+      managementCluster.provider.kind: capa
+    asserts:
+      - hasDocuments:
+          count: 0
+  - it: renders no capz rules when the default switch is off
+    set:
+      ruleSelection.defaultEnabled: false
+      managementCluster.provider.flavor: capi
+      managementCluster.provider.kind: capz
+    asserts:
+      - hasDocuments:
+          count: 0
+  - it: renders rules by default
+    template: platform/shield/recording-rules/access-prober.grafana-cloud.rules.yml
+    asserts:
+      - hasDocuments:
+          count: 1

@@ -1,9 +1,10 @@
+{{- if include "prometheus-rules.enabled" . -}}
 apiVersion: monitoring.coreos.com/v1
 kind: PrometheusRule
 metadata:
   creationTimestamp: null
   labels:
-    {{- include "labels.common" . | nindent 4 }}
+    {{- include "prometheus-rules.labels.common" . | nindent 4 }}
   name: kyverno.rules
   namespace: {{ .Values.namespace  }}
 spec:
@@ -19,7 +20,7 @@ spec:
       labels:
         area: platform
         cancel_if_kube_state_metrics_down: "true"
-        cancel_if_outside_working_hours: {{ include "workingHoursOnly" . }}
+        cancel_if_outside_working_hours: {{ include "prometheus-rules.workingHoursOnly" . }}
         severity: page
         team: shield
         topic: kyverno
@@ -33,7 +34,7 @@ spec:
       for: 15m
       labels:
         area: platform
-        cancel_if_outside_working_hours: {{ include "workingHoursOnly" . }}
+        cancel_if_outside_working_hours: {{ include "prometheus-rules.workingHoursOnly" . }}
         severity: notify
         team: shield
         topic: kyverno
@@ -65,3 +66,4 @@ spec:
         severity: notify
         team: shield
         topic: kyverno
+{{- end }}

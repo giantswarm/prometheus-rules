@@ -1,7 +1,8 @@
+{{- if include "prometheus-rules.enabled" . -}}
 apiVersion: monitoring.coreos.com/v1
 kind: PrometheusRule
 metadata:
-  labels: {{- include "labels.common" . | nindent 4}}
+  labels: {{- include "prometheus-rules.labels.common" . | nindent 4}}
   name: capi-cluster.rules
   namespace: {{.Values.namespace}}
 spec:
@@ -134,3 +135,4 @@ spec:
             description: |-
               {{`Cluster '{{ $labels.namespace }}/{{ $labels.cluster_id }}' has one or more non-ready control plane nodes. Failing cluster upgrade/node-roll?`}}
             runbook_url: https://intranet.giantswarm.io/docs/support-and-ops/runbooks/capi-cluster/
+{{- end }}

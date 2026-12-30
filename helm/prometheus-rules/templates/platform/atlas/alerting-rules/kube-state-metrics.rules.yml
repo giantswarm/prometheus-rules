@@ -1,9 +1,10 @@
+{{- if include "prometheus-rules.enabled" . -}}
 apiVersion: monitoring.coreos.com/v1
 kind: PrometheusRule
 metadata:
   creationTimestamp: null
   labels:
-    {{- include "labels.common" . | nindent 4 }}
+    {{- include "prometheus-rules.labels.common" . | nindent 4 }}
   name: kube-state-metrics.rules
   namespace: {{ .Values.namespace  }}
 spec:
@@ -38,7 +39,7 @@ spec:
         inhibit_kube_state_metrics_down: "true"
         cancel_if_monitoring_agent_down: "true"
         cancel_if_kubelet_down: "true"
-        cancel_if_outside_working_hours: {{ include "workingHoursOnly" . }}
+        cancel_if_outside_working_hours: {{ include "prometheus-rules.workingHoursOnly" . }}
         severity: page
         team: atlas
         topic: observability
@@ -54,7 +55,7 @@ spec:
         cancel_if_cluster_has_no_workers: "true"
         inhibit_kube_state_metrics_down: "true"
         cancel_if_kubelet_down: "true"
-        cancel_if_outside_working_hours: {{ include "workingHoursOnly" . }}
+        cancel_if_outside_working_hours: {{ include "prometheus-rules.workingHoursOnly" . }}
         severity: page
         team: atlas
         topic: observability
@@ -74,7 +75,7 @@ spec:
         inhibit_kube_state_metrics_down: "true"
         cancel_if_kubelet_down: "true"
         cancel_if_kube_state_metrics_down: "true"
-        cancel_if_outside_working_hours: {{ include "workingHoursOnly" . }}
+        cancel_if_outside_working_hours: {{ include "prometheus-rules.workingHoursOnly" . }}
         severity: page
         team: atlas
         topic: observability
@@ -139,3 +140,4 @@ spec:
         severity: page
         team: atlas
         topic: kubernetes
+{{- end }}

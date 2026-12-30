@@ -1,8 +1,9 @@
+{{- if include "prometheus-rules.enabled" . -}}
 apiVersion: monitoring.coreos.com/v1
 kind: PrometheusRule
 metadata:
   labels:
-    {{- include "labels.common" . | nindent 4 }}
+    {{- include "prometheus-rules.labels.common" . | nindent 4 }}
   name: monitoring-pipeline.rules
   namespace: {{ .Values.namespace }}
 spec:
@@ -127,3 +128,4 @@ spec:
         cancel_if_outside_working_hours: "true"
         cancel_if_monitoring_agent_down: "true"
         cancel_if_kube_state_metrics_down: "true"
+{{- end }}

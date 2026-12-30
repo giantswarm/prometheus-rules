@@ -1,7 +1,8 @@
+{{- if include "prometheus-rules.enabled" . -}}
 apiVersion: monitoring.coreos.com/v1
 kind: PrometheusRule
 metadata:
-  labels: {{- include "labels.common" . | nindent 4}}
+  labels: {{- include "prometheus-rules.labels.common" . | nindent 4}}
   name: capi-machinedeployment.rules
   namespace: {{.Values.namespace}}
 spec:
@@ -58,3 +59,4 @@ spec:
             runbook_url: https://intranet.giantswarm.io/docs/support-and-ops/runbooks/capi-resources/
             __dashboardUid__: bdi7iswg81czkcasd
             dashboardQueryParams: "orgId=2"
+{{- end }}

@@ -1,9 +1,10 @@
+{{- if include "prometheus-rules.enabled" . -}}
 {{- if eq .Values.managementCluster.provider.flavor "capi" }}
 apiVersion: monitoring.coreos.com/v1
 kind: PrometheusRule
 metadata:
   labels:
-    {{- include "labels.common" . | nindent 4 }}
+    {{- include "prometheus-rules.labels.common" . | nindent 4 }}
   name: mimir.recording.rules
   namespace: {{ .Values.namespace  }}
 spec:
@@ -478,4 +479,5 @@ spec:
         - expr: |
             sum by(cluster_id, installation, pipeline, provider, namespace, pod) (rate(cortex_ingester_ingested_samples_total[1m]))
           record: cluster_id_namespace_pod:cortex_ingester_ingested_samples_total:rate1m
+{{- end }}
 {{- end }}

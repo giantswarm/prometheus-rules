@@ -1,3 +1,4 @@
+{{- if include "prometheus-rules.enabled" . -}}
 {{- if eq .Values.managementCluster.provider.kind "capa" }}
 # This rule applies to capa management clusters only
 apiVersion: monitoring.coreos.com/v1
@@ -5,7 +6,7 @@ kind: PrometheusRule
 metadata:
   creationTimestamp: null
   labels:
-    {{- include "labels.common" . | nindent 4 }}
+    {{- include "prometheus-rules.labels.common" . | nindent 4 }}
   name: capa.management-cluster.rules
   namespace: {{ .Values.namespace  }}
 spec:
@@ -77,4 +78,5 @@ spec:
         severity: page
         team: octopus
         topic: kubernetes
+{{- end }}
 {{- end }}

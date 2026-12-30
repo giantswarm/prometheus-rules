@@ -1,8 +1,9 @@
+{{- if include "prometheus-rules.enabled" . -}}
 apiVersion: monitoring.coreos.com/v1
 kind: PrometheusRule
 metadata:
   labels:
-    {{- include "labels.common" . | nindent 4 }}
+    {{- include "prometheus-rules.labels.common" . | nindent 4 }}
   name: kube-mixins.recording.rules
   namespace: {{ .Values.namespace  }}
 spec:
@@ -508,3 +509,4 @@ spec:
         labels:
           quantile: "0.5"
         record: node_quantile:kubelet_pleg_relist_duration_seconds:histogram_quantile
+{{- end }}

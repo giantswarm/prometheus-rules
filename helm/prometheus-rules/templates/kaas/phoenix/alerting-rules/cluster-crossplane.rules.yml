@@ -1,9 +1,10 @@
+{{- if include "prometheus-rules.enabled" . -}}
 apiVersion: monitoring.coreos.com/v1
 kind: PrometheusRule
 metadata:
   creationTimestamp: null
   labels:
-    {{- include "labels.common" . | nindent 4 }}
+    {{- include "prometheus-rules.labels.common" . | nindent 4 }}
   name: cluster-crossplane.rules
   namespace: {{ .Values.namespace  }}
 spec:
@@ -31,6 +32,7 @@ spec:
       for: 15m
       labels:
         area: kaas
-        cancel_if_outside_working_hours: {{ include "workingHoursOnly" . }}
+        cancel_if_outside_working_hours: {{ include "prometheus-rules.workingHoursOnly" . }}
         severity: page
         team: octopus
+{{- end }}

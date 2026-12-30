@@ -1,9 +1,10 @@
+{{- if include "prometheus-rules.enabled" . -}}
 apiVersion: monitoring.coreos.com/v1
 kind: PrometheusRule
 metadata:
   creationTimestamp: null
   labels:
-    {{- include "labels.common" . | nindent 4 }}
+    {{- include "prometheus-rules.labels.common" . | nindent 4 }}
   name: dns.rules
   namespace: {{ .Values.namespace  }}
 spec:
@@ -18,7 +19,7 @@ spec:
       for: 15m
       labels:
         area: platform
-        cancel_if_outside_working_hours: {{ include "workingHoursOnly" . }}
+        cancel_if_outside_working_hours: {{ include "prometheus-rules.workingHoursOnly" . }}
         cancel_if_cluster_has_no_workers: "true"
         severity: page
         team: octopus
@@ -31,8 +32,9 @@ spec:
       for: 15m
       labels:
         area: platform
-        cancel_if_outside_working_hours: {{ include "workingHoursOnly" . }}
+        cancel_if_outside_working_hours: {{ include "prometheus-rules.workingHoursOnly" . }}
         cancel_if_cluster_has_no_workers: "true"
         severity: page
         team: octopus
         topic: network
+{{- end }}

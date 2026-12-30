@@ -1,8 +1,9 @@
+{{- if include "prometheus-rules.enabled" . -}}
 apiVersion: monitoring.coreos.com/v1
 kind: PrometheusRule
 metadata:
   labels:
-    {{- include "labels.common" . | nindent 4 }}
+    {{- include "prometheus-rules.labels.common" . | nindent 4 }}
   name: loki.recording.rules
   namespace: {{ .Values.namespace  }}
 spec:
@@ -45,3 +46,4 @@ spec:
           record: cluster_id_namespace_job_route:loki_request_duration_seconds_sum:sum_rate
         - expr: sum(rate(loki_request_duration_seconds_count[1m])) by (cluster_id, installation, pipeline, provider, namespace, job, route)
           record: cluster_id_namespace_job_route:loki_request_duration_seconds_count:sum_rate
+{{- end }}

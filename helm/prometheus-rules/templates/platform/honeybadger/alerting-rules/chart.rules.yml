@@ -1,10 +1,11 @@
+{{- if include "prometheus-rules.enabled" . -}}
 # TODO(@giantswarm/team-honeybadger): This is only used by the chart-operator, let's get rid of it when the chart operator is gone.
 apiVersion: monitoring.coreos.com/v1
 kind: PrometheusRule
 metadata:
   creationTimestamp: null
   labels:
-    {{- include "labels.common" . | nindent 4 }}
+    {{- include "prometheus-rules.labels.common" . | nindent 4 }}
   name: chart.rules
   namespace: {{ .Values.namespace  }}
 spec:
@@ -22,7 +23,7 @@ spec:
         cancel_if_cluster_control_plane_unhealthy: "true"
         cancel_if_kubelet_down: "true"
         cancel_if_cluster_has_no_workers: "true"
-        cancel_if_outside_working_hours: {{ include "workingHoursOnly" . }}
+        cancel_if_outside_working_hours: {{ include "prometheus-rules.workingHoursOnly" . }}
         cancel_if_monitoring_agent_down: "true"
         severity: notify
         team: octopus
@@ -35,7 +36,8 @@ spec:
       for: 10m
       labels:
         area: platform
-        cancel_if_outside_working_hours: {{ include "workingHoursOnly" . }}
+        cancel_if_outside_working_hours: {{ include "prometheus-rules.workingHoursOnly" . }}
         severity: notify
         team: octopus
         topic: releng
+{{- end }}

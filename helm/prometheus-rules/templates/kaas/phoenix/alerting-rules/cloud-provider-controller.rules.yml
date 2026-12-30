@@ -1,10 +1,11 @@
+{{- if include "prometheus-rules.enabled" . -}}
 # This rule applies to CAPI management clusters only
 apiVersion: monitoring.coreos.com/v1
 kind: PrometheusRule
 metadata:
   creationTimestamp: null
   labels:
-    {{- include "labels.common" . | nindent 4 }}
+    {{- include "prometheus-rules.labels.common" . | nindent 4 }}
   name: cloud-provider-controller.rules
   namespace: {{ .Values.namespace  }}
 spec:
@@ -38,3 +39,4 @@ spec:
         topic: managementcluster
         namespace: |-
           {{`{{ $labels.exported_namespace }}`}}
+{{- end }}

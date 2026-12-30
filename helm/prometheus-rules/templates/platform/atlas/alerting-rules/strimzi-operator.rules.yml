@@ -1,3 +1,4 @@
+{{- if include "prometheus-rules.enabled" . -}}
 # Originally imported from upstream Strimzi example PrometheusRules:
 #   https://github.com/strimzi/strimzi-kafka-operator/tree/1.0.0/examples/metrics/prometheus-install/prometheus-rules
 # then adapted to Giant Swarm atlas conventions (common labels, rule names,
@@ -10,7 +11,7 @@ apiVersion: monitoring.coreos.com/v1
 kind: PrometheusRule
 metadata:
   labels:
-    {{- include "labels.common" . | nindent 4 }}
+    {{- include "prometheus-rules.labels.common" . | nindent 4 }}
   name: strimzi-operator.rules
   namespace: {{ .Values.namespace  }}
 spec:
@@ -28,3 +29,4 @@ spec:
           annotations:
             summary: 'Strimzi operator failing to reconcile resources'
             description: '{{`Strimzi is failing to reconcile {{ $labels.kind }} resources in namespace {{ $labels.namespace }}`}}'
+{{- end }}

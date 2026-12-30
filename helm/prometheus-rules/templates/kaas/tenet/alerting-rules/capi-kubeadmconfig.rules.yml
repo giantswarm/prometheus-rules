@@ -1,7 +1,8 @@
+{{- if include "prometheus-rules.enabled" . -}}
 apiVersion: monitoring.coreos.com/v1
 kind: PrometheusRule
 metadata:
-  labels: {{- include "labels.common" . | nindent 4}}
+  labels: {{- include "prometheus-rules.labels.common" . | nindent 4}}
   name: capi-kubeadmconfig.rules
   namespace: {{.Values.namespace}}
 spec:
@@ -31,3 +32,4 @@ spec:
             description: |-
               {{`KubeadmConfig {{$labels.exported_namespace}}/{{$labels.name}} in cluster {{$labels.cluster_id}} encountered errors while generating a data secret`}}
             runbook_url: https://intranet.giantswarm.io/docs/support-and-ops/runbooks/capi-resources/
+{{- end }}

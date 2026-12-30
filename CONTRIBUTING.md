@@ -31,11 +31,14 @@ belong in their own issue or PR.
 See [Alert structure](README.md#alert-structure) and [Best practices](README.md#best-practices) for
 the full picture. The points that get missed most often:
 
+- **Every rule file starts with `{{- if include "prometheus-rules.enabled" . -}}` and ends with
+  `{{- end }}`.** Without it the file ignores `ruleSelection.defaultEnabled: false`. The unit test
+  only catches a missing guard in files that render with the default, capa or capz values.
 - **`severity: page` pages someone, day or night.** Pick the out-of-hours behaviour deliberately
   with `cancel_if_outside_working_hours`:
   - `"true"` — never pages outside working hours, on any installation. The right default, and what
     most alerts here use.
-  - `{{ include "workingHoursOnly" . }}` — pages outside working hours on `stable` installations
+  - `{{ include "prometheus-rules.workingHoursOnly" . }}` — pages outside working hours on `stable` installations
     only; on `stable-testing` the alert is muted out of hours. Use this when a real production
     outage warrants waking on-call at 3am, but a testing installation does not.
   - `"false"`, or leaving the label out — pages outside working hours everywhere, testing

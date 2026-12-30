@@ -1,8 +1,9 @@
+{{- if include "prometheus-rules.enabled" . -}}
 apiVersion: monitoring.coreos.com/v1
 kind: PrometheusRule
 metadata:
   labels:
-    {{- include "labels.common" . | nindent 4 }}
+    {{- include "prometheus-rules.labels.common" . | nindent 4 }}
   name: apiserver-slo.recording.rules
   namespace: {{ .Values.namespace  }}
 spec:
@@ -20,3 +21,4 @@ spec:
       - expr: |
           sum by (cluster_id, cluster_type, customer, installation, pipeline, provider, region) (rate(apiserver_request_total[5m]))
         record: gs_slo:apiserver_request_total:rate5m
+{{- end }}

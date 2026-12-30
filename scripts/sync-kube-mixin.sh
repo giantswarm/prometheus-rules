@@ -48,11 +48,12 @@ function main {
   cd - > /dev/null
 
 
-  local PRECONTENT='apiVersion: monitoring.coreos.com/v1
+  local PRECONTENT='{{- if include "prometheus-rules.enabled" . -}}
+apiVersion: monitoring.coreos.com/v1
 kind: PrometheusRule
 metadata:
   labels:
-    {{- include "labels.common" . | nindent 4 }}
+    {{- include "prometheus-rules.labels.common" . | nindent 4 }}
   name: kube-mixins.recording.rules
   namespace: {{ .Values.namespace  }}
 spec:
@@ -65,6 +66,8 @@ spec:
   printf '%s  %s' "$PRECONTENT" "$(cat "$RULESFILE")" > "$RULESFILE"
 
   tune_rules
+
+  printf '\n{{- end }}\n' >> "$RULESFILE"
 
   echo -e "\nSynced mixin repo at commit: $MIXIN_VER\n"
 

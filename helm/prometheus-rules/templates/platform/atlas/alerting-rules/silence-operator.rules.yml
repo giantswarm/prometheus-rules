@@ -1,8 +1,9 @@
+{{- if include "prometheus-rules.enabled" . -}}
 apiVersion: monitoring.coreos.com/v1
 kind: PrometheusRule
 metadata:
   labels:
-    {{- include "labels.common" . | nindent 4 }}
+    {{- include "prometheus-rules.labels.common" . | nindent 4 }}
   name: silence-operator
   namespace: {{ .Values.namespace  }}
 spec:
@@ -38,3 +39,4 @@ spec:
         topic: managementcluster
         cancel_if_kube_state_metrics_down: "true"
         cancel_if_outside_working_hours: "true"
+{{- end }}

@@ -38,10 +38,6 @@ observability.giantswarm.io/tenant: giantswarm
 {{- end -}}
 {{- end -}}
 
-{{- define "namespaceNotGiantswarm" -}}
-"(([^g]|g[^i]|gi[^a]|gia[^n]|gian[^t]|giant[^s]|giants[^w]|giantsw[^a]|giantswa[^r]|giantswar[^m])*)"
-{{- end -}}
-
 {{/*
 Whether the current rule file renders. A file in an alert group follows that group's
 toggle (unset: the default switch); every other file follows ruleSelection.defaultEnabled.
@@ -50,10 +46,11 @@ Files are keyed by their path under templates/, since some file names repeat.
 {{- define "prometheus-rules.enabled" -}}
 {{- $groups := dict "mimir" (list) "loki" (list) "grafana" (list) -}}
 {{- $file := regexReplaceAll "^.*?/templates/" .Template.Name "" -}}
-{{- $enabled := .Values.ruleSelection.defaultEnabled -}}
+{{- $selection := .Values.ruleSelection | default dict -}}
+{{- $enabled := dig "defaultEnabled" true $selection -}}
 {{- range $group, $files := $groups -}}
 {{- if has $file $files -}}
-{{- $enabled = dig $group $enabled ($.Values.ruleSelection.groups | default dict) -}}
+{{- $enabled = dig $group $enabled ($selection.groups | default dict) -}}
 {{- end -}}
 {{- end -}}
 {{- if $enabled }}true{{ end -}}

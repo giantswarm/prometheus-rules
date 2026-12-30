@@ -17,7 +17,7 @@ tests:
               job: mimir/ingester
               container: ingester
               installation: myinstall
-              team: atlas
+              team: moose
               topic: observability
             exp_annotations:
               description: "This alert is used to ensure the entire alerting pipeline is functional."
@@ -32,7 +32,7 @@ tests:
               job: mimir/ingester
               container: ingester
               installation: myinstall
-              team: atlas
+              team: moose
               topic: observability
             exp_annotations:
               description: "This alert is used to ensure the entire alerting pipeline is functional."
@@ -47,7 +47,7 @@ tests:
               job: mimir/ingester
               container: ingester
               installation: myinstall
-              team: atlas
+              team: moose
               topic: observability
             exp_annotations:
               description: "This alert is used to ensure the entire alerting pipeline is functional."
@@ -69,7 +69,7 @@ tests:
               service: mimir-ingester
               area: platform
               severity: page
-              team: atlas
+              team: moose
               topic: observability
               cancel_if_outside_working_hours: "true"
               cluster_id: testinst
@@ -101,7 +101,7 @@ tests:
               pod: mimir-ruler-0
               rule_group: test-group
               severity: page
-              team: atlas
+              team: moose
               topic: observability
             exp_annotations:
               __dashboardUid__: 631e15d5d85afb2ca8e35d62984eeaa0
@@ -132,7 +132,7 @@ tests:
               inhibit_metrics_broken: "true"
               installation: "myinstall"
               severity: page
-              team: atlas
+              team: moose
               topic: observability
             exp_annotations:
               __dashboardUid__: ffcd83628d7d4b5a03d1cafd159e6c9c
@@ -186,7 +186,7 @@ tests:
               provider: "$provider"
               namespace: mimir
               severity: ticket
-              team: atlas
+              team: moose
               topic: observability
             exp_annotations:
               __dashboardUid__: bc9160e50b52e89e0e49c840fea3d379
@@ -208,7 +208,7 @@ tests:
               provider: "$provider"
               namespace: mimir
               severity: ticket
-              team: atlas
+              team: moose
               topic: observability
             exp_annotations:
               __dashboardUid__: bc9160e50b52e89e0e49c840fea3d379
@@ -264,7 +264,7 @@ tests:
               provider: "$provider"
               namespace: mimir
               severity: ticket
-              team: atlas
+              team: moose
               topic: observability
             exp_annotations:
               __dashboardUid__: bc9160e50b52e89e0e49c840fea3d379
@@ -310,7 +310,7 @@ tests:
                cluster_id: "myinstall"
                installation: "myinstall"
                severity: page
-               team: atlas
+               team: moose
                topic: observability
                horizontalpodautoscaler: mimir-distributor
                namespace: mimir
@@ -329,7 +329,7 @@ tests:
                cluster_id: "myinstall"
                installation: "myinstall"
                severity: page
-               team: atlas
+               team: moose
                topic: observability
                horizontalpodautoscaler: mimir-distributor
                namespace: mimir
@@ -359,7 +359,7 @@ tests:
               provider: "$provider"
               namespace: mimir
               severity: page
-              team: atlas
+              team: moose
               topic: observability
             exp_annotations:
               __dashboardUid__: 09a5c49e9cdb2f2b24c6d184574a07fd
@@ -382,7 +382,7 @@ tests:
               provider: "$provider"
               namespace: mimir
               severity: page
-              team: atlas
+              team: moose
               topic: observability
             exp_annotations:
               __dashboardUid__: 09a5c49e9cdb2f2b24c6d184574a07fd
@@ -411,7 +411,7 @@ tests:
               pipeline: testing
               provider: $provider
               severity: page
-              team: atlas
+              team: moose
               test: continuous-test
               topic: observability
             exp_annotations:
@@ -443,7 +443,7 @@ tests:
               pipeline: testing
               provider: $provider
               severity: page
-              team: atlas
+              team: moose
               test: continuous-test
               topic: observability
             exp_annotations:
@@ -475,7 +475,7 @@ tests:
               pipeline: testing
               provider: $provider
               severity: page
-              team: atlas
+              team: moose
               topic: observability
               test: continuous-test
             exp_annotations:
@@ -508,7 +508,7 @@ tests:
               pipeline: stable
               provider: $provider
               severity: page
-              team: atlas
+              team: moose
               topic: observability
             exp_annotations:
               __dashboardUid__: mimir-continuous-test
@@ -530,7 +530,7 @@ tests:
               pipeline: stable
               provider: $provider
               severity: page
-              team: atlas
+              team: moose
               topic: observability
             exp_annotations:
               __dashboardUid__: mimir-continuous-test
@@ -560,7 +560,7 @@ tests:
               pipeline: stable
               provider: $provider
               severity: page
-              team: atlas
+              team: moose
               topic: observability
             exp_annotations:
               __dashboardUid__: e1324ee2a434f4158c00a9ee279d3292
@@ -597,7 +597,7 @@ tests:
               pod: mimir-ruler-aaaaaaaaaa-bbbbb
               provider: $provider
               severity: page
-              team: atlas
+              team: moose
               topic: observability
             exp_annotations:
               __dashboardUid__: 631e15d5d85afb2ca8e35d62984eeaa0
@@ -626,7 +626,7 @@ tests:
               pod: mimir-alertmanager-aaaaaaaaaa-bbbbb
               provider: $provider
               severity: page
-              team: atlas
+              team: moose
               topic: observability
             exp_annotations:
               __dashboardUid__: b0d38d318bbddd80476246d4930f9e55
@@ -655,7 +655,7 @@ tests:
               pod: mimir-alertmanager-aaaaaaaaaa-bbbbb
               provider: $provider
               severity: page
-              team: atlas
+              team: moose
               topic: observability
             exp_annotations:
               __dashboardUid__: b0d38d318bbddd80476246d4930f9e55
@@ -684,7 +684,7 @@ tests:
               pod: mimir-alertmanager-aaaaaaaaaa-bbbbb
               provider: $provider
               severity: page
-              team: atlas
+              team: moose
               topic: observability
             exp_annotations:
               __dashboardUid__: b0d38d318bbddd80476246d4930f9e55
@@ -720,7 +720,7 @@ tests:
               installation: "foo"
               pod: mimir-alertmanager-aaaaaaaaaa-bbbbb
               severity: page
-              team: atlas
+              team: moose
               topic: observability
               user: giantswarm
             exp_annotations:
@@ -754,7 +754,7 @@ tests:
               installation: "foo"
               pod: mimir-alertmanager-aaaaaaaaaa-bbbbb
               severity: notify
-              team: atlas
+              team: moose
               topic: observability
               user: giantswarm
             exp_annotations:

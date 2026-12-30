@@ -23,7 +23,7 @@ tests:
               pipeline: stable
               provider: $provider
               severity: page
-              team: atlas
+              team: moose
               topic: observability
             exp_annotations:
               __dashboardUid__: iWowmlSmk
@@ -49,7 +49,7 @@ tests:
               provider: $provider
               region: eu-west-2
               severity: page
-              team: atlas
+              team: moose
               topic: observability
             exp_annotations:
               __dashboardUid__: iWowmlSmk
@@ -76,7 +76,7 @@ tests:
           - exp_labels:
               area: platform
               severity: page
-              team: atlas
+              team: moose
               topic: observability
               cancel_if_outside_working_hours: "true"
               cluster_id: "myinstall"
@@ -96,7 +96,7 @@ tests:
           - exp_labels:
               area: platform
               severity: page
-              team: atlas
+              team: moose
               topic: observability
               cancel_if_outside_working_hours: "true"
               cluster_id: "myinstall"
@@ -150,7 +150,7 @@ tests:
               area: platform
               cancel_if_kube_state_metrics_down: "true"
               severity: page
-              team: atlas
+              team: moose
               topic: observability
               cancel_if_outside_working_hours: "true"
               pod: "prometheus-mimir-to-grafana-cloud-0"

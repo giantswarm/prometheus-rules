@@ -32,7 +32,7 @@ spec:
         area: platform
         cancel_if_outside_working_hours: "true"
         severity: page
-        team: atlas
+        team: moose
         topic: observability
     - alert: JobScrapingFailure
       annotations:
@@ -52,7 +52,7 @@ spec:
       labels:
         area: platform
         severity: none
-        team: atlas
+        team: moose
         topic: observability
         cancel_if_outside_working_hours: "true"
     - alert: CriticalJobScrapingFailure
@@ -83,7 +83,7 @@ spec:
       labels:
         area: platform
         severity: page
-        team: atlas
+        team: moose
         topic: observability
         cancel_if_outside_working_hours: "true"
     # The monitoring agent drops a ServiceMonitor it cannot turn into a scrape config.
@@ -122,7 +122,7 @@ spec:
       labels:
         area: platform
         severity: page
-        team: atlas
+        team: moose
         topic: observability
         cancel_if_outside_working_hours: "true"
         cancel_if_monitoring_agent_down: "true"

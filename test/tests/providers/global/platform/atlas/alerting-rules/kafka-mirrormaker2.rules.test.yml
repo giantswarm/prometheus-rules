@@ -16,7 +16,7 @@ tests:
               namespace: kafka
               pod: my-cluster-mirrormaker2-0
               severity: none
-              team: atlas
+              team: moose
               topic: kafka
             exp_annotations:
               description: "Kafka Mirror Maker 2 on pod kafka/my-cluster-mirrormaker2-0 has 1 connector(s) in failed state during last 5 minutes"
@@ -35,7 +35,7 @@ tests:
               namespace: kafka
               pod: my-cluster-mirrormaker2-0
               severity: none
-              team: atlas
+              team: moose
               topic: kafka
             exp_annotations:
               description: "Kafka Mirror Maker 2 on pod kafka/my-cluster-mirrormaker2-0 has 2 task(s) in failed state during last 5 minutes"

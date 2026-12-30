@@ -29,7 +29,7 @@ spec:
         area: platform
         cancel_if_outside_working_hours: "true"
         severity: page
-        team: atlas
+        team: moose
         topic: releng
     #
     # FluxAtlasWorkloadClusterAppStuckForADay
@@ -57,5 +57,5 @@ spec:
         area: platform
         cancel_if_outside_working_hours: "true"
         severity: page
-        team: atlas
+        team: moose
         topic: observability

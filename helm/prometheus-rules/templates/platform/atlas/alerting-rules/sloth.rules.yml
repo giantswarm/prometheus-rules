@@ -20,7 +20,7 @@ spec:
         cancel_if_cluster_control_plane_unhealthy: "true"
         cancel_if_outside_working_hours: "true"
         severity: page
-        team: atlas
+        team: moose
         topic: observability
     # Coming from https://github.com/giantswarm/giantswarm/issues/31133
     # This alert ensures sloth container are not restarting too often (flappiness).
@@ -39,5 +39,5 @@ spec:
         cancel_if_kube_state_metrics_down: "true"
         cancel_if_outside_working_hours: "true"
         severity: page
-        team: atlas
+        team: moose
         topic: observability

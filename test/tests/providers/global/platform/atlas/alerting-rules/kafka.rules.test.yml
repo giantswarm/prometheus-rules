@@ -15,7 +15,7 @@ tests:
               area: platform
               kubernetes_pod_name: my-cluster-broker-0
               severity: none
-              team: atlas
+              team: moose
               topic: kafka
             exp_annotations:
               description: "There are 2 under replicated partitions on my-cluster-broker-0"
@@ -37,7 +37,7 @@ tests:
               namespace: kafka
               severity: none
               strimzi_io_name: my-cluster-kafka
-              team: atlas
+              team: moose
               topic: kafka
             exp_annotations:
               description: "Kafka instance my-cluster-kafka on namespace kafka has 2 active controllers"
@@ -56,7 +56,7 @@ tests:
               namespace: kafka
               pod: my-cluster-controller-4
               severity: none
-              team: atlas
+              team: moose
               topic: kafka
             exp_annotations:
               description: "Kafka instance on pod kafka/my-cluster-controller-4 has 3 partition(s) with no leader"
@@ -74,7 +74,7 @@ tests:
               area: platform
               kubernetes_pod_name: my-cluster-broker-0
               severity: none
-              team: atlas
+              team: moose
               topic: kafka
             exp_annotations:
               description: "There are 1 partitions under the min ISR on my-cluster-broker-0"
@@ -92,7 +92,7 @@ tests:
               area: platform
               kubernetes_pod_name: my-cluster-broker-0
               severity: none
-              team: atlas
+              team: moose
               topic: kafka
             exp_annotations:
               description: "There are 2 offline replica(s) on my-cluster-broker-0, indicating a failed or offline log directory"
@@ -111,7 +111,7 @@ tests:
               namespace: kafka
               severity: none
               strimzi_io_name: my-cluster-kafka
-              team: atlas
+              team: moose
               topic: kafka
             exp_annotations:
               description: "Kafka cluster my-cluster-kafka in namespace kafka has 1 fenced (unavailable) broker(s)"
@@ -130,7 +130,7 @@ tests:
               namespace: kafka
               pod: my-cluster-broker-0
               severity: none
-              team: atlas
+              team: moose
               topic: kafka
             exp_annotations:
               description: "Kafka broker kafka/my-cluster-broker-0 is rejecting 2 produce request(s) per second"
@@ -149,7 +149,7 @@ tests:
               namespace: kafka
               pod: my-cluster-broker-0
               severity: none
-              team: atlas
+              team: moose
               topic: kafka
             exp_annotations:
               description: "Kafka broker kafka/my-cluster-broker-0 is rejecting 2 fetch request(s) per second"

@@ -43,7 +43,7 @@ tests:
           - exp_labels:
               area: platform
               severity: none
-              team: atlas
+              team: moose
               topic: observability
               cancel_if_outside_working_hours: "true"
               cluster_id: "testinst"
@@ -60,7 +60,7 @@ tests:
           - exp_labels:
               area: platform
               severity: none
-              team: atlas
+              team: moose
               topic: observability
               cancel_if_outside_working_hours: "true"
               cluster_id: "testinst"
@@ -82,7 +82,7 @@ tests:
           - exp_labels:
               area: platform
               severity: page
-              team: atlas
+              team: moose
               topic: observability
               cluster_id: "testinst"
               installation: "testinst"
@@ -137,7 +137,7 @@ tests:
               area: platform
               cancel_if_outside_working_hours: "true"
               severity: page
-              team: atlas
+              team: moose
               topic: observability
             exp_annotations:
               summary: Monitoring agent fails to send samples to remote storage.
@@ -154,7 +154,7 @@ tests:
         values: "1+0x30"
       - series: 'prometheus_target_scrape_pool_targets{job="alloy-metrics", namespace="kube-system", component_id="prometheus.operator.servicemonitors.default", scrape_job="serviceMonitor/monitoring/scraped/0", installation="testinst", cluster_id="testinst", provider="capa", pipeline="testing"}'
         values: "1+0x30"
-      # Selected ServiceMonitor without a scrape pool: fires with team atlas, not with its own team label.
+      # Selected ServiceMonitor without a scrape pool: fires with team moose, not with its own team label.
       - series: 'kube_servicemonitor_info{job="kube-state-metrics", namespace="monitoring", name="dropped", team="example-team", installation="testinst", cluster_id="testinst", provider="capa", pipeline="testing", cluster_type="management_cluster", customer="example", organization="example"}'
         values: "1+0x30"
       # ServiceMonitor without team and tenant labels and without a scrape pool: does not fire.
@@ -194,7 +194,7 @@ tests:
           - exp_labels:
               area: platform
               severity: page
-              team: atlas
+              team: moose
               topic: observability
               cancel_if_outside_working_hours: "true"
               cancel_if_monitoring_agent_down: "true"
@@ -214,7 +214,7 @@ tests:
           - exp_labels:
               area: platform
               severity: page
-              team: atlas
+              team: moose
               topic: observability
               cancel_if_outside_working_hours: "true"
               cancel_if_monitoring_agent_down: "true"
@@ -234,7 +234,7 @@ tests:
           - exp_labels:
               area: platform
               severity: page
-              team: atlas
+              team: moose
               topic: observability
               cancel_if_outside_working_hours: "true"
               cancel_if_monitoring_agent_down: "true"
@@ -254,7 +254,7 @@ tests:
           - exp_labels:
               area: platform
               severity: page
-              team: atlas
+              team: moose
               topic: observability
               cancel_if_outside_working_hours: "true"
               cancel_if_monitoring_agent_down: "true"

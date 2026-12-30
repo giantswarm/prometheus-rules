@@ -25,7 +25,7 @@ tests:
               job: alloy-controller
               component_id: comp1
               severity: notify
-              team: atlas
+              team: moose
               topic: observability
             exp_annotations:
               __dashboardUid__: bf9f456aad7108b2c808dbd9973e386f
@@ -58,7 +58,7 @@ tests:
               job: alloy-controller
               pod: alloy-metrics-0
               severity: page
-              team: atlas
+              team: moose
               topic: observability
             exp_annotations:
               __dashboardUid__: bf9f456aad7108b2c808dbd9973e386f
@@ -125,7 +125,7 @@ tests:
               pipeline: testing
               provider: capa
               severity: page
-              team: atlas
+              team: moose
               topic: observability
             exp_annotations:
               __dashboardUid__: 53c1ecddc3a1d5d4b8d6cd0c23676c31
@@ -152,7 +152,7 @@ tests:
               pipeline: testing
               provider: capa
               severity: page
-              team: atlas
+              team: moose
               topic: observability
             exp_annotations:
               __dashboardUid__: 53c1ecddc3a1d5d4b8d6cd0c23676c31
@@ -174,7 +174,7 @@ tests:
               pipeline: testing
               provider: capa
               severity: page
-              team: atlas
+              team: moose
               topic: observability
             exp_annotations:
               __dashboardUid__: 53c1ecddc3a1d5d4b8d6cd0c23676c31
@@ -196,7 +196,7 @@ tests:
               pipeline: testing
               provider: capa
               severity: page
-              team: atlas
+              team: moose
               topic: observability
             exp_annotations:
               __dashboardUid__: 53c1ecddc3a1d5d4b8d6cd0c23676c31
@@ -222,7 +222,7 @@ tests:
               pipeline: testing
               provider: capa
               severity: page
-              team: atlas
+              team: moose
               topic: observability
             exp_annotations:
               __dashboardUid__: 53c1ecddc3a1d5d4b8d6cd0c23676c31
@@ -244,7 +244,7 @@ tests:
               pipeline: testing
               provider: capa
               severity: page
-              team: atlas
+              team: moose
               topic: observability
             exp_annotations:
               __dashboardUid__: 53c1ecddc3a1d5d4b8d6cd0c23676c31
@@ -276,7 +276,7 @@ tests:
               provider: capa
               pipeline: testing
               severity: none
-              team: atlas
+              team: moose
               topic: observability
             exp_annotations:
               description: "Monitoring agent fails to send samples."
@@ -296,7 +296,7 @@ tests:
               provider: capa
               pipeline: testing
               severity: page
-              team: atlas
+              team: moose
               topic: observability
             exp_annotations:
               description: "Monitoring agent fails to send samples."
@@ -315,7 +315,7 @@ tests:
               provider: capa
               pipeline: testing
               severity: none
-              team: atlas
+              team: moose
               topic: observability
             exp_annotations:
               description: "Monitoring agent fails to send samples."
@@ -339,7 +339,7 @@ tests:
               provider: capa
               pipeline: testing
               severity: page
-              team: atlas
+              team: moose
               topic: observability
             exp_annotations:
               description: "Monitoring agent fails to send samples."
@@ -358,7 +358,7 @@ tests:
               provider: capa
               pipeline: testing
               severity: none
-              team: atlas
+              team: moose
               topic: observability
             exp_annotations:
               description: "Monitoring agent fails to send samples."
@@ -379,7 +379,7 @@ tests:
               provider: capa
               pipeline: testing
               severity: none
-              team: atlas
+              team: moose
               topic: observability
             exp_annotations:
               description: "Monitoring agent fails to send samples."
@@ -411,7 +411,7 @@ tests:
               pipeline: testing
               severity: none
               statefulset: alloy-metrics
-              team: atlas
+              team: moose
               topic: observability
               inhibit_monitoring_agent_down: "true"
             exp_annotations:
@@ -430,7 +430,7 @@ tests:
               pipeline: testing
               severity: page
               statefulset: alloy-metrics
-              team: atlas
+              team: moose
               topic: observability
               inhibit_monitoring_agent_down: "true"
             exp_annotations:
@@ -448,7 +448,7 @@ tests:
               pipeline: testing
               severity: none
               statefulset: alloy-metrics
-              team: atlas
+              team: moose
               topic: observability
               inhibit_monitoring_agent_down: "true"
             exp_annotations:
@@ -487,7 +487,7 @@ tests:
               pipeline: testing
               pod: alloy-events-1
               severity: page
-              team: atlas
+              team: moose
               topic: observability
             exp_annotations:
               __dashboardUid__: 9b6d37c8603e19e8922133984faad93d

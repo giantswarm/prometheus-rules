@@ -23,7 +23,7 @@ tests:
               provider: capa
               pipeline: testing
               severity: page
-              team: atlas
+              team: moose
               topic: observability
               cancel_if_cluster_control_plane_unhealthy: "true"
               cancel_if_outside_working_hours: "true"
@@ -51,7 +51,7 @@ tests:
               installation: testinst
               namespace: monitoring
               severity: page
-              team: atlas
+              team: moose
               topic: observability
             exp_annotations:
               description: Sloth is restarting too often.

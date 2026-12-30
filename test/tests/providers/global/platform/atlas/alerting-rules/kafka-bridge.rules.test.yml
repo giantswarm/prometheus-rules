@@ -16,7 +16,7 @@ tests:
               client_id: my-client
               container: my-bridge-bridge
               severity: none
-              team: atlas
+              team: moose
               topic: kafka
             exp_annotations:
               description: "The average consumer fetch latency is 600 on my-client"

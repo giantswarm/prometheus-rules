@@ -20,7 +20,7 @@ spec:
           labels:
             severity: page
             area: platform
-            team: atlas
+            team: moose
             topic: observability
             cancel_if_outside_working_hours: "true"
         - alert: TempoDistributorUnhealthy
@@ -33,7 +33,7 @@ spec:
           labels:
             severity: page
             area: platform
-            team: atlas
+            team: moose
             topic: observability
             cancel_if_outside_working_hours: "true"
         - alert: TempoIngesterUnhealthy
@@ -46,7 +46,7 @@ spec:
           labels:
             severity: page
             area: platform
-            team: atlas
+            team: moose
             topic: observability
             cancel_if_outside_working_hours: "true"
         - alert: TempoLiveStoreUnhealthy
@@ -59,7 +59,7 @@ spec:
           labels:
             severity: page
             area: platform
-            team: atlas
+            team: moose
             topic: observability
             cancel_if_outside_working_hours: "true"
         - alert: TempoMetricsGeneratorUnhealthy
@@ -72,7 +72,7 @@ spec:
           labels:
             severity: page
             area: platform
-            team: atlas
+            team: moose
             topic: observability
             cancel_if_outside_working_hours: "true"
         - alert: TempoCompactionsFailing
@@ -86,7 +86,7 @@ spec:
           labels:
             severity: page
             area: platform
-            team: atlas
+            team: moose
             topic: observability
             cancel_if_outside_working_hours: "true"
         - alert: TempoIngesterFlushesUnhealthy
@@ -100,7 +100,7 @@ spec:
           labels:
             severity: page
             area: platform
-            team: atlas
+            team: moose
             topic: observability
             cancel_if_outside_working_hours: "true"
         - alert: TempoIngesterFlushesFailing
@@ -114,7 +114,7 @@ spec:
           labels:
             severity: page
             area: platform
-            team: atlas
+            team: moose
             topic: observability
             cancel_if_outside_working_hours: "true"
         - alert: TempoPollsFailing
@@ -127,7 +127,7 @@ spec:
           labels:
             severity: page
             area: platform
-            team: atlas
+            team: moose
             topic: observability
             cancel_if_outside_working_hours: "true"
         - alert: TempoTenantIndexFailures
@@ -140,7 +140,7 @@ spec:
           labels:
             severity: page
             area: platform
-            team: atlas
+            team: moose
             topic: observability
             cancel_if_outside_working_hours: "true"
         - alert: TempoNoTenantIndexBuilders
@@ -154,7 +154,7 @@ spec:
           labels:
             severity: page
             area: platform
-            team: atlas
+            team: moose
             topic: observability
             cancel_if_outside_working_hours: "true"
         - alert: TempoTenantIndexTooOld
@@ -167,7 +167,7 @@ spec:
           labels:
             severity: page
             area: platform
-            team: atlas
+            team: moose
             topic: observability
             cancel_if_outside_working_hours: "true"
         - alert: TempoBlockListRisingQuickly
@@ -180,7 +180,7 @@ spec:
           labels:
             severity: none
             area: platform
-            team: atlas
+            team: moose
             topic: observability
             cancel_if_outside_working_hours: "true"
         - alert: TempoBadOverrides
@@ -193,7 +193,7 @@ spec:
           labels:
             severity: page
             area: platform
-            team: atlas
+            team: moose
             topic: observability
             cancel_if_outside_working_hours: "true"
         - alert: TempoUserConfigurableOverridesReloadFailing
@@ -206,7 +206,7 @@ spec:
           labels:
             severity: page
             area: platform
-            team: atlas
+            team: moose
             topic: observability
             cancel_if_outside_working_hours: "true"
         - alert: TempoProvisioningTooManyWrites
@@ -219,7 +219,7 @@ spec:
           labels:
             severity: page
             area: platform
-            team: atlas
+            team: moose
             topic: observability
             cancel_if_outside_working_hours: "true"
         - alert: TempoCompactorsTooManyOutstandingBlocks
@@ -232,7 +232,7 @@ spec:
           labels:
             severity: page
             area: platform
-            team: atlas
+            team: moose
             topic: observability
             cancel_if_outside_working_hours: "true"
         - alert: TempoCompactorsTooManyOutstandingBlocks
@@ -245,7 +245,7 @@ spec:
           labels:
             severity: page
             area: platform
-            team: atlas
+            team: moose
             topic: observability
             cancel_if_outside_working_hours: "true"
         - alert: TempoIngesterReplayErrors
@@ -258,7 +258,7 @@ spec:
           labels:
             severity: page
             area: platform
-            team: atlas
+            team: moose
             topic: observability
             cancel_if_outside_working_hours: "true"
         - alert: TempoMetricsGeneratorPartitionLagCritical
@@ -271,7 +271,7 @@ spec:
           labels:
             severity: page
             area: platform
-            team: atlas
+            team: moose
             topic: observability
             cancel_if_outside_working_hours: "true"
         - alert: TempoBlockBuilderPartitionLagWarning
@@ -284,7 +284,7 @@ spec:
           labels:
             severity: notify
             area: platform
-            team: atlas
+            team: moose
             topic: observability
             cancel_if_outside_working_hours: "true"
         - alert: TempoBlockBuilderPartitionLagCritical
@@ -297,7 +297,7 @@ spec:
           labels:
             severity: page
             area: platform
-            team: atlas
+            team: moose
             topic: observability
             cancel_if_outside_working_hours: "true"
         - alert: TempoLiveStorePartitionLagWarning
@@ -310,7 +310,7 @@ spec:
           labels:
             severity: notify
             area: platform
-            team: atlas
+            team: moose
             topic: observability
             cancel_if_outside_working_hours: "true"
         - alert: TempoLiveStorePartitionLagCritical
@@ -323,7 +323,7 @@ spec:
           labels:
             severity: page
             area: platform
-            team: atlas
+            team: moose
             topic: observability
             cancel_if_outside_working_hours: "true"
         - alert: TempoBackendSchedulerJobsFailureRateHigh
@@ -339,7 +339,7 @@ spec:
           labels:
             severity: page
             area: platform
-            team: atlas
+            team: moose
             topic: observability
             cancel_if_outside_working_hours: "true"
         - alert: TempoBackendSchedulerRetryRateHigh
@@ -352,7 +352,7 @@ spec:
           labels:
             severity: page
             area: platform
-            team: atlas
+            team: moose
             topic: observability
             cancel_if_outside_working_hours: "true"
         - alert: TempoBackendSchedulerCompactionEmptyJobRateHigh
@@ -365,7 +365,7 @@ spec:
           labels:
             severity: page
             area: platform
-            team: atlas
+            team: moose
             topic: observability
             cancel_if_outside_working_hours: "true"
         - alert: TempoBackendWorkerBadJobsRateHigh
@@ -378,7 +378,7 @@ spec:
           labels:
             severity: page
             area: platform
-            team: atlas
+            team: moose
             topic: observability
             cancel_if_outside_working_hours: "true"
         - alert: TempoBackendWorkerCallRetriesHigh
@@ -391,7 +391,7 @@ spec:
           labels:
             severity: page
             area: platform
-            team: atlas
+            team: moose
             topic: observability
             cancel_if_outside_working_hours: "true"
         - alert: TempoVultureHighErrorRate
@@ -404,6 +404,6 @@ spec:
           labels:
             severity: page
             area: platform
-            team: atlas
+            team: moose
             topic: observability
             cancel_if_outside_working_hours: "true"

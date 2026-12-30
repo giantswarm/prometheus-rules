@@ -22,7 +22,7 @@ spec:
         cancel_if_cluster_has_no_workers: "true"
         cancel_if_outside_working_hours: {{ include "workingHoursOnly" . }}
         severity: page
-        team: atlas
+        team: moose
         topic: observability
     - alert: PrometheusOperatorListErrors
       annotations:
@@ -34,7 +34,7 @@ spec:
         area: platform
         cancel_if_outside_working_hours: "true"
         severity: page
-        team: atlas
+        team: moose
         topic: observability
     - alert: PrometheusOperatorWatchErrors
       annotations:
@@ -46,7 +46,7 @@ spec:
         area: platform
         cancel_if_outside_working_hours: "true"
         severity: page
-        team: atlas
+        team: moose
         topic: observability
     - alert: PrometheusOperatorNodeLookupErrors
       annotations:
@@ -58,7 +58,7 @@ spec:
         area: platform
         cancel_if_outside_working_hours: "true"
         severity: page
-        team: atlas
+        team: moose
         topic: observability
     - alert: PrometheusOperatorNotReady
       annotations:
@@ -70,7 +70,7 @@ spec:
         area: platform
         cancel_if_outside_working_hours: "true"
         severity: page
-        team: atlas
+        team: moose
         topic: observability
     # This one depends on the validity of the watched resources. On WCs, these resources are created by customers and we don't want these to page us. So we only run this rule for MCs.
     - alert: PrometheusOperatorRejectedResources
@@ -83,5 +83,5 @@ spec:
         area: platform
         cancel_if_outside_working_hours: "true"
         severity: page
-        team: atlas
+        team: moose
         topic: observability

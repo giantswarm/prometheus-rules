@@ -45,5 +45,5 @@ spec:
       labels:
         area: platform
         severity: ticket
-        team: atlas
+        team: moose
         topic: managementcluster

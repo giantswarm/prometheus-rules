@@ -22,7 +22,7 @@ tests:
               controller: silence-controller
               installation: "myinstall"
               severity: "page"
-              team: "atlas"
+              team: "moose"
               topic: "observability"
             exp_annotations:
               description: "silence-operator controller silence-controller too many reconcile errors."

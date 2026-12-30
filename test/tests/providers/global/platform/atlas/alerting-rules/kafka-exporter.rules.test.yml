@@ -16,7 +16,7 @@ tests:
               consumergroup: my-group
               partition: "0"
               severity: none
-              team: atlas
+              team: moose
               topic: my-topic
             exp_annotations:
               description: "Consumer group my-group lag is too big (5000) on topic my-topic/partition 0"

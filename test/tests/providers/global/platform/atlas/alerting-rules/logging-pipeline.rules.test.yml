@@ -32,7 +32,7 @@ tests:
               provider: capa
               pipeline: testing
               severity: page
-              team: atlas
+              team: moose
               topic: observability
             exp_annotations:
               __dashboardUid__: 53c1ecddc3a1d5d4b8d6cd0c23676c31
@@ -51,7 +51,7 @@ tests:
               provider: capa
               pipeline: testing
               severity: page
-              team: atlas
+              team: moose
               topic: observability
             exp_annotations:
               __dashboardUid__: 53c1ecddc3a1d5d4b8d6cd0c23676c31
